@@ -1,0 +1,20 @@
+(* Gramatika jazyka Grznar++ – OSNOVA, doplnit při implementaci parseru.
+   Každé pravidlo odpovídá jedné metodě v src/grznar/analysis/parser.py
+   (pravidlo `block` -> metoda `_block`), proto jsou neterminály anglicky. *)
+
+(* --- Lexikální část --- *)
+(* identifier = letter , { letter | digit } ;               *)
+(* number     = digit , { digit } ;                          *)
+(* comment    = "//" , { libovolny znak } , konec radku ; (návrh) *)
+
+(* --- Program a bloky --- *)
+(* program = block ;                                         *)
+(* block   = ... ;                                           *)
+
+(* --- Příkazy --- *)
+(* statement = assignment | ... ;                            *)
+
+(* --- Výrazy --- *)
+(* expression = term , { ( "+" | "-" ) , term } ;            *)
+(* term       = factor , { ( "*" | "/" ) , factor } ;        *)
+(* factor     = identifier | number | "(" , expression , ")" ; *)
