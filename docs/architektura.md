@@ -1,7 +1,9 @@
 # Architektura překladače Grznar++
 
 Orientace v repozitáři: co kde je, kdo komu co předává a kam sáhnout při změně.
-Pravidla spolupráce jsou v [AGENTS.md](../AGENTS.md), gramatika v [gramatika.ebnf](gramatika.ebnf).
+Pravidla spolupráce jsou v [AGENTS.md](../AGENTS.md), gramatika v [gramatika.ebnf](gramatika.ebnf),
+význam konstrukcí v [klicova-slova.md](klicova-slova.md) a kódy chyb s hláškami
+v [chybove-hlasky.md](chybove-hlasky.md).
 
 ## Přehled
 
@@ -30,26 +32,35 @@ src/grznar/
 
 ### analysis/
 
-- **`tokens.py`** – definice `TokenType` a `Token` (typ, text, řádek, sloupec). Jen data, žádná logika.
+- **`tokens.py`** – definice `TokenType` a `Token` (typ, text, řádek, sloupec, `value`). `value` je
+  vypočtená hodnota čísla (`int`) nebo obsah řetězce (`str`). Víceslovná klíčová slova
+  (`JDEM NA TO KURVA`, `HOTOVO VOLE`, `KASLU NA TO`) jsou jeden token. Jen data, žádná logika.
 - **`lexer.py`** – převádí text na seznam tokenů zakončený `EOF`, přeskakuje bílé znaky a komentáře
   a hlídá pozici. Neřeší, jestli tokeny dávají syntakticky smysl.
 - **`parser.py`** – ručně psaný rekurzivní sestup, jedna metoda na jedno pravidlo gramatiky
   (`block` → `_block`). Staví AST a hlásí syntaktické chyby. Nekontroluje deklarace ani typy.
-- **`ast_nodes.py`** – uzly AST jako dataclassy, všechny dědí z `Node` s pozicí (`line`, `column`).
-  Jen data, žádná logika.
-- **`symbol_table.py`** – `Symbol` a `SymbolTable` se zásobníkem rozsahů (`enter_scope`, `exit_scope`,
-  `add`, `find`). Sama AST neprochází.
-- **`semantics.py`** – prochází AST a kontroluje deklarace, rozsahy platnosti a typy. AST nemění
-  a negeneruje kód.
+- **`ast_nodes.py`** – uzly AST jako dataclassy, jeden na každé pravidlo gramatiky, které nese
+  význam. Všechny dědí z `Node` s pozicí (`line`, `column`) prvního tokenu, binární a unární
+  operace mají pozici operátoru. `DataType` (`KILA`, `TAKJAK`). Uzly výrazů dědí z `Expression`
+  a mají keyword-only pole `data_type` (viz Typy výrazů). Jen data, žádná logika.
+- **`symbol_table.py`** – `Symbol` (typ je `DataType` z `ast_nodes.py`) a `SymbolTable` se zásobníkem
+  rozsahů (`enter_scope`, `exit_scope`, `add`, `find`). Sama AST neprochází.
+- **`semantics.py`** – prochází AST a kontroluje deklarace, rozsahy platnosti a typy. Do uzlů
+  výrazů doplní `data_type`, jinak AST nemění a negeneruje kód.
 
 ### synthesis/
 
 - **`optimizer.py`** – AST → ekvivalentní AST: skládání konstant a odstranění mrtvých větví.
   Nesmí změnit chování programu a nehlásí sémantické chyby (ty už řešila `semantics.py`).
-- **`instructions.py`** – definice PL/0 instrukcí (`Op`, `OprCode`, `Instruction`) a jejich
-  textová podoba pro `--vypis-instrukce`.
-- **`generator.py`** – AST → seznam instrukcí: přidělování adres, generování skoků a jejich
-  zpětné doplňování. Předpokládá, že AST prošel sémantikou, sám nic nekontroluje.
+  Nové uzly (složená konstanta) musí dostat `data_type` původního výrazu.
+- **`instructions.py`** – definice PL/0 instrukcí (`Op`, `OprCode`, `WriteMode`, `Instruction`) a jejich
+  textová podoba pro `--vypis-instrukce`. `Instruction.line` nese řádek ve zdroji pro běhové chyby.
+  Vstup a výstup jsou po celých číslech: `REA 0 0` načte číslo, `WRI 0 0` vypíše číslo,
+  `WRI 0 1` vypíše znak (kódový bod). Je to odchylka od rozšířené PL/0, která pracuje po znacích.
+- **`generator.py`** – AST → seznam instrukcí: přidělování adres a úrovní (vlastní, tabulku symbolů
+  nepoužívá), generování skoků a jejich zpětné doplňování. U `ZARVI` podle `data_type` rozhodne,
+  jestli vypsat číslo, nebo `JO`/`NESMYSL`. Předpokládá, že AST prošel sémantikou, sám nic
+  nekontroluje.
 
 ### Ostatní
 
@@ -57,7 +68,8 @@ src/grznar/
   a vypisuje výstup programu na stdout. O zdrojovém kódu nic neví.
 - **`cli.py`** – argumenty příkazové řádky, spuštění fází, výpis chyb na stderr, přepnutí
   stdout/stderr na UTF-8. Žádná logika překladu.
-- **`errors.py`** – `GrznarError` a obě sady chybových hlášek. Jediné místo s texty chyb.
+- **`errors.py`** – `GrznarError` a obě sady chybových hlášek podle `chybove-hlasky.md`. Jediné
+  místo s texty chyb.
 - **`__main__.py`** – vstupní bod pro `python -m grznar` a pro build exe.
 - **`build.py`** (v kořeni) – build `dist/grznar.exe` Nuitkou, jen na Windows.
 
@@ -69,22 +81,28 @@ Tyto soubory sdílí víc modulů. Změna v nich se musí označit v PR (AGENTS.
 |---|---|---|
 | `tokens.py` | `lexer.py` | `parser.py` |
 | `ast_nodes.py` | `parser.py`, `optimizer.py` (vrací nový AST) | `semantics.py`, `optimizer.py`, `generator.py` |
-| `symbol_table.py` | `semantics.py` | `semantics.py`; `generator.py` zatím ne (viz níže) |
+| `symbol_table.py` | `semantics.py` | jen `semantics.py` |
 | `instructions.py` | `generator.py` | `interpreter.py`, `cli.py` (výpis) |
 
-Otevřené otázky:
+### Typy výrazů
 
-- `analyze()` zatím vrací `None`, takže se tabulka symbolů (včetně `Symbol.address`) ke generátoru
-  nedostane. Je potřeba rozhodnout, jestli ji bude vracet, nebo si generátor povede vlastní.
-- Instrukce nenesou pozici ve zdroji, takže běhová chyba v interpretu (např. dělení nulou)
-  nemá jak vyplnit `line` a `column` v `GrznarError`.
+Generátor potřebuje znát typ výrazu (např. `ZARVI(silnej)` vypíše `JO`/`NESMYSL`, ne `1`/`0`).
+Typy proto nese přímo AST:
+
+- Uzly výrazů (`Ternary`, `BinaryOperation`, `UnaryOperation`, `Call`, `Variable`, `Number`,
+  `Boolean`) dědí z `Expression` s polem `data_type: DataType | None = None`.
+- Parser nechá `None`, `semantics.py` vyplní typ u každého výrazu (včetně cílů přiřazení
+  a proměnné cyklu `SERIE`, což jsou taky `Variable`).
+- Generátor tabulku symbolů nepotřebuje: typy čte z AST a adresy a úrovně proměnných si
+  přiděluje sám. `analyze()` proto dál vrací `None`.
+- `String` typ nemá, smí být jen v `ZARVI` a generátor ho pozná podle třídy uzlu.
 
 ## Kam co patří (kuchařka)
 
 Soubory v pořadí, v jakém je upravovat.
 
 **Nové klíčové slovo**
-1. `docs/gramatika.ebnf`
+1. `docs/gramatika.ebnf` a `docs/klicova-slova.md`
 2. `analysis/tokens.py` – nový člen `TokenType`
 3. `analysis/lexer.py` – rozpoznání slova místo identifikátoru
 4. `analysis/parser.py` – použití v příslušném pravidle
@@ -99,12 +117,13 @@ Soubory v pořadí, v jakém je upravovat.
 6. `synthesis/optimizer.py` – aspoň průchod nového uzlu beze změny
 7. `synthesis/generator.py` – generování kódu
 8. `tests/test_parser.py`
-9. `examples/<nazev>.grz` + `.out`
+9. `examples/<nazev>.grz` + `.out` + AST v `tests/fixtures/ast_examples.py`
 
 **Nová chyba**
-1. `errors.py` – nový kód v `MESSAGES_RUDE` i `MESSAGES_POLITE`
-2. modul, který chybu hlásí – `raise GrznarError("KOD", line, column)`
-3. test, který chybu vyvolá
+1. `docs/chybove-hlasky.md` – kód, kdy nastane, obě hlášky
+2. `errors.py` – nový kód v `MESSAGES_RUDE` i `MESSAGES_POLITE`
+3. modul, který chybu hlásí – `raise GrznarError("KOD", line, column, name=...)`
+4. test, který chybu vyvolá
 
 **Nová PL/0 instrukce** (nejdřív ověřit, že ji varianta PL/0 ze zadání má)
 1. `synthesis/instructions.py` – nový člen `Op` nebo `OprCode`
@@ -124,13 +143,18 @@ Soubory v pořadí, v jakém je upravovat.
 **Nový příklad** (skill `new-example`)
 1. `examples/<nazev>.grz` – na začátku komentář, co ukazuje
 2. `examples/<nazev>.out` – očekávaný výstup napsaný ručně, ne zkopírovaný z překladače
-3. ověřit `pytest tests/test_examples.py`
+3. ručně postavený AST do `AST_EXAMPLES` v `tests/fixtures/ast_examples.py`
+4. ověřit `pytest tests/test_examples.py tests/test_parser.py`
 
 ## Testy a příklady
 
 - `tests/test_lexer.py`, `test_parser.py`, `test_interpreter.py` – jednotkové testy jednotlivých fází.
   Dokud fáze vyhazuje `NotImplementedError`, test se přeskočí (skip).
 - `tests/test_examples.py` – end-to-end test celé pipeline.
+- `tests/fixtures/ast_examples.py` – ručně postavený AST každého příkladu (`AST_EXAMPLES`)
+  včetně `data_type`, tedy stav po sémantice. `test_parser.py` porovná s ním výstup parseru
+  po `analyze()` a hlídá, že každý příklad svůj AST má.
+- `tests/test_errors.py` – dosazování parametrů do hlášek.
 - `examples/` – ukázkové programy `<nazev>.grz` a jejich očekávaný výstup `<nazev>.out`.
 
 Jak funguje `test_examples`:
@@ -145,10 +169,13 @@ Příklady s očekávanou chybou (nenulový návratový kód) zatím test nepodp
 
 ## Chyby
 
-- **`GrznarError(code, line, column)`** – jediná výjimka pro chyby v překládaném programu.
-  `code` je klíč do slovníků hlášek, `line` a `column` ukazují do zdrojového souboru.
-- **`message(code, polite)`** – vrátí text z `MESSAGES_POLITE` (při `polite=True`), jinak
-  z `MESSAGES_RUDE`. Obě sady musí mít stejné klíče, hlídá to `assert` přímo v `errors.py`.
+- **`GrznarError(code, line, column, **params)`** – jediná výjimka pro chyby v překládaném programu.
+  `code` je klíč do slovníků hlášek, `line` a `column` ukazují do zdrojového souboru, `params`
+  doplní proměnné části hlášky (`name="x"` za `{name}`). Běhové chyby mají jen řádek
+  z `Instruction.line`, sloupec je 0.
+- **`message(code, polite, params)`** – vrátí text z `MESSAGES_POLITE` (při `polite=True`), jinak
+  z `MESSAGES_RUDE`, s doplněnými parametry. Obě sady musí mít stejné klíče, hlídá to `assert`
+  přímo v `errors.py`.
 - **`--slusne`** – přepne `cli.py` na slušné hlášky, výchozí jsou sprosté.
 - Výjimku chytá jen `cli.py`. Vypíše na stderr `soubor:řádek:sloupec: hláška` a vrátí kód 1.
 - Interní chyby překladače (`NotImplementedError`, `assert`, chyby v kódu) se nechytají

@@ -1,1 +1,38 @@
-// Větvení: if/else, relační a logické operátory.
+// Větvení: PAKLIZE / JINAC, JINAC PAKLIZE, TAKJAK s A / NEBO / NE,
+// ternár a COPAK (switch).
+JDEM NA TO KURVA
+
+KILA vaha = osmdesat TECKA
+KILA bench = sto dvacet TECKA
+TAKJAK silnej = bench >= vaha TECKA
+TAKJAK linej = NESMYSL TECKA
+KILA vic TECKA
+
+PAKLIZE (silnej A NE linej) {
+    ZARVI("makáč") TECKA
+} JINAC {
+    ZARVI("kuře") TECKA
+}
+
+PAKLIZE (bench < sto) {
+    ZARVI("začátečník") TECKA
+} JINAC PAKLIZE (bench < sto padesat) {
+    ZARVI("pokročilý") TECKA
+} JINAC {
+    ZARVI("profík") TECKA
+}
+
+ZARVI(silnej, linej) TECKA
+ZARVI(linej NEBO bench == nula) TECKA
+ZARVI(NE (vaha != osmdesat)) TECKA
+
+vic = PAKLIZE (vaha > bench) vaha JINAC bench TECKA
+ZARVI(vic) TECKA
+
+COPAK (bench / sto) {
+    DYZ nula: ZARVI("nic") TECKA
+    DYZ jedna: ZARVI("stovka") TECKA
+    VOSTATNI: ZARVI("víc než stovka") TECKA
+}
+
+HOTOVO VOLE
