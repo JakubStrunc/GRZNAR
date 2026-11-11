@@ -13,6 +13,8 @@ Not responsible for:
 
 Position of a node is the position of its first token, except BinaryOperation and
 UnaryOperation, which use the position of the operator (errors point at the operator).
+Expression nodes derive from Expression and carry `data_type`, filled in by semantics.py
+(the parser leaves None); the generator uses it e.g. to print TAKJAK as JO / NESMYSL.
 Rules that only group tokens (item, block_item, statement, print_item, case_label,
 constant_value, expression...) have no node of their own.
 """
@@ -34,6 +36,13 @@ class Node:
 
     line: int
     column: int
+
+
+@dataclass(kw_only=True)
+class Expression(Node):
+    """Base of expression nodes; data_type is set by semantics.py, None before it runs."""
+
+    data_type: DataType | None = None
 
 
 # --- program and declarations ---
@@ -103,7 +112,7 @@ class FunctionDeclaration(Node):
 class Assignment(Node):
     """assignment: `a = b = c = nula TECKA`, targets in source order."""
 
-    targets: list[str]
+    targets: list["Variable"]
     expression: Node
 
 
@@ -111,7 +120,7 @@ class Assignment(Node):
 class ParallelAssignment(Node):
     """parallel_assignment: `{a, b} = {b, a} TECKA`."""
 
-    targets: list[str]
+    targets: list["Variable"]
     expressions: list[Node]
 
 
@@ -160,7 +169,7 @@ class WhileStatement(Node):
 class ForStatement(Node):
     """for_statement: `SERIE i = a DO b PO krok { ... }`; step is 1 when PO is missing."""
 
-    variable: str
+    variable: "Variable"
     start: Node
     end: Node
     step: int
@@ -208,14 +217,14 @@ class PrintStatement(Node):
 class ReadStatement(Node):
     """read_statement: `SEZER(x) TECKA`."""
 
-    name: str
+    variable: "Variable"
 
 
 # --- expressions ---
 
 
 @dataclass
-class Ternary(Node):
+class Ternary(Expression):
     """ternary: `PAKLIZE (condition) a JINAC b` in an expression."""
 
     condition: Node
@@ -224,7 +233,7 @@ class Ternary(Node):
 
 
 @dataclass
-class BinaryOperation(Node):
+class BinaryOperation(Expression):
     """Binary operator: "+", "-", "*", "/", "%", "==", "!=", "<", "<=", ">", ">=", "A", "NEBO"."""
 
     operator: str
@@ -233,7 +242,7 @@ class BinaryOperation(Node):
 
 
 @dataclass
-class UnaryOperation(Node):
+class UnaryOperation(Expression):
     """Unary operator: "-" (negation) or "NE" (logical not)."""
 
     operator: str
@@ -241,7 +250,7 @@ class UnaryOperation(Node):
 
 
 @dataclass
-class Call(Node):
+class Call(Expression):
     """call: `name(arguments)`."""
 
     name: str
@@ -249,21 +258,21 @@ class Call(Node):
 
 
 @dataclass
-class Variable(Node):
+class Variable(Expression):
     """Use of a variable, parameter or constant by name."""
 
     name: str
 
 
 @dataclass
-class Number(Node):
+class Number(Expression):
     """Integer literal (KILA)."""
 
     value: int
 
 
 @dataclass
-class Boolean(Node):
+class Boolean(Expression):
     """Boolean literal JO / NESMYSL (TAKJAK)."""
 
     value: bool

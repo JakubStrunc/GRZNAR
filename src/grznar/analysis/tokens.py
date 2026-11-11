@@ -50,10 +50,10 @@ class TokenType(Enum):
     DEFAULT = auto()  # VOSTATNI
     WHILE = auto()  # DOKAVAD (while, and the condition of do-while)
     FOR = auto()  # SERIE
-    TO = auto()  # DO (SERIE i = a DO b)
-    STEP = auto()  # PO
-    DO = auto()  # MAKEJ
-    UNTIL = auto()  # AZ
+    FOR_TO = auto()  # DO (SERIE i = a DO b)
+    FOR_STEP = auto()  # PO
+    LOOP_DO = auto()  # MAKEJ
+    LOOP_UNTIL = auto()  # AZ
     BREAK = auto()  # KASLU NA TO
     CONTINUE = auto()  # JEDEM
     RETURN = auto()  # VPAL

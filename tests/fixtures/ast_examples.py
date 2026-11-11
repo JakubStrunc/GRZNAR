@@ -2,7 +2,8 @@
 
 Written by hand from the source, not copied from the parser, so a parser test can compare
 its output with it. Positions follow the convention in ast_nodes.py (first token,
-operator for binary and unary operations).
+operator for binary and unary operations). `data_type` of expressions is filled in as if
+semantics.py had already run; the parser alone leaves it None.
 """
 
 from grznar.analysis.ast_nodes import (
@@ -34,25 +35,32 @@ from grznar.analysis.ast_nodes import (
     WhileStatement,
 )
 
-CYKLY = Program(
+INT = DataType.INT
+BOOL = DataType.BOOL
+
+LOOPS_AST = Program(
     [
         # KILA i = jedna TECKA
         VariableDeclaration(
-            DataType.INT,
-            [VariableInit("i", Number(1, line=5, column=10), line=5, column=6)],
+            INT,
+            [VariableInit("i", Number(1, line=5, column=10, data_type=INT), line=5, column=6)],
             line=5,
             column=1,
         ),
         # KILA soucet = nula TECKA
         VariableDeclaration(
-            DataType.INT,
-            [VariableInit("soucet", Number(0, line=6, column=15), line=6, column=6)],
+            INT,
+            [
+                VariableInit(
+                    "soucet", Number(0, line=6, column=15, data_type=INT), line=6, column=6
+                )
+            ],
             line=6,
             column=1,
         ),
         # KILA r, s, n TECKA
         VariableDeclaration(
-            DataType.INT,
+            INT,
             [
                 VariableInit("r", None, line=7, column=6),
                 VariableInit("s", None, line=7, column=9),
@@ -65,33 +73,36 @@ CYKLY = Program(
         WhileStatement(
             BinaryOperation(
                 "<=",
-                Variable("i", line=10, column=10),
-                Number(10, line=10, column=15),
+                Variable("i", line=10, column=10, data_type=INT),
+                Number(10, line=10, column=15, data_type=INT),
                 line=10,
                 column=12,
+                data_type=BOOL,
             ),
             Block(
                 [
                     Assignment(
-                        ["soucet"],
+                        [Variable("soucet", line=11, column=5, data_type=INT)],
                         BinaryOperation(
                             "+",
-                            Variable("soucet", line=11, column=14),
-                            Variable("i", line=11, column=23),
+                            Variable("soucet", line=11, column=14, data_type=INT),
+                            Variable("i", line=11, column=23, data_type=INT),
                             line=11,
                             column=21,
+                            data_type=INT,
                         ),
                         line=11,
                         column=5,
                     ),
                     Assignment(
-                        ["i"],
+                        [Variable("i", line=12, column=5, data_type=INT)],
                         BinaryOperation(
                             "+",
-                            Variable("i", line=12, column=9),
-                            Number(1, line=12, column=13),
+                            Variable("i", line=12, column=9, data_type=INT),
+                            Number(1, line=12, column=13, data_type=INT),
                             line=12,
                             column=11,
+                            data_type=INT,
                         ),
                         line=12,
                         column=5,
@@ -104,15 +115,21 @@ CYKLY = Program(
             column=1,
         ),
         # ZARVI(soucet) TECKA
-        PrintStatement([Variable("soucet", line=14, column=7)], line=14, column=1),
+        PrintStatement(
+            [Variable("soucet", line=14, column=7, data_type=INT)], line=14, column=1
+        ),
         # SERIE i = pet DO jedna PO -jedna { ... }
         ForStatement(
-            "i",
-            Number(5, line=17, column=11),
-            Number(1, line=17, column=18),
+            Variable("i", line=17, column=7, data_type=INT),
+            Number(5, line=17, column=11, data_type=INT),
+            Number(1, line=17, column=18, data_type=INT),
             -1,
             Block(
-                [PrintStatement([Variable("i", line=18, column=11)], line=18, column=5)],
+                [
+                    PrintStatement(
+                        [Variable("i", line=18, column=11, data_type=INT)], line=18, column=5
+                    )
+                ],
                 line=17,
                 column=34,
             ),
@@ -121,26 +138,27 @@ CYKLY = Program(
         ),
         # SERIE r = jedna DO tri { SERIE s = jedna DO tri { ... } }
         ForStatement(
-            "r",
-            Number(1, line=22, column=11),
-            Number(3, line=22, column=20),
+            Variable("r", line=22, column=7, data_type=INT),
+            Number(1, line=22, column=11, data_type=INT),
+            Number(3, line=22, column=20, data_type=INT),
             1,
             Block(
                 [
                     ForStatement(
-                        "s",
-                        Number(1, line=23, column=15),
-                        Number(3, line=23, column=24),
+                        Variable("s", line=23, column=11, data_type=INT),
+                        Number(1, line=23, column=15, data_type=INT),
+                        Number(3, line=23, column=24, data_type=INT),
                         1,
                         Block(
                             [
                                 IfStatement(
                                     BinaryOperation(
                                         ">",
-                                        Variable("s", line=24, column=18),
-                                        Variable("r", line=24, column=22),
+                                        Variable("s", line=24, column=18, data_type=INT),
+                                        Variable("r", line=24, column=22, data_type=INT),
                                         line=24,
                                         column=20,
+                                        data_type=BOOL,
                                     ),
                                     Block([BreakStatement(line=25, column=13)], line=24, column=25),
                                     None,
@@ -149,8 +167,8 @@ CYKLY = Program(
                                 ),
                                 PrintStatement(
                                     [
-                                        Variable("r", line=27, column=15),
-                                        Variable("s", line=27, column=18),
+                                        Variable("r", line=27, column=15, data_type=INT),
+                                        Variable("s", line=27, column=18, data_type=INT),
                                     ],
                                     line=27,
                                     column=9,
@@ -170,20 +188,28 @@ CYKLY = Program(
             column=1,
         ),
         # n = sto TECKA
-        Assignment(["n"], Number(100, line=32, column=5), line=32, column=1),
+        Assignment(
+            [Variable("n", line=32, column=1, data_type=INT)],
+            Number(100, line=32, column=5, data_type=INT),
+            line=32,
+            column=1,
+        ),
         # MAKEJ { ... } DOKAVAD (n > nula) TECKA
         DoStatement(
             Block(
                 [
-                    PrintStatement([Variable("n", line=34, column=11)], line=34, column=5),
+                    PrintStatement(
+                        [Variable("n", line=34, column=11, data_type=INT)], line=34, column=5
+                    ),
                     Assignment(
-                        ["n"],
+                        [Variable("n", line=35, column=5, data_type=INT)],
                         BinaryOperation(
                             "/",
-                            Variable("n", line=35, column=9),
-                            Number(3, line=35, column=13),
+                            Variable("n", line=35, column=9, data_type=INT),
+                            Number(3, line=35, column=13, data_type=INT),
                             line=35,
                             column=11,
+                            data_type=INT,
                         ),
                         line=35,
                         column=5,
@@ -194,10 +220,11 @@ CYKLY = Program(
             ),
             BinaryOperation(
                 ">",
-                Variable("n", line=36, column=12),
-                Number(0, line=36, column=16),
+                Variable("n", line=36, column=12, data_type=INT),
+                Number(0, line=36, column=16, data_type=INT),
                 line=36,
                 column=14,
+                data_type=BOOL,
             ),
             False,
             line=33,
@@ -212,33 +239,40 @@ CYKLY = Program(
 def _print_factorial(argument: Number | Variable, line: int) -> PrintStatement:
     """ZARVI(faktorial(<argument>)) TECKA on lines 13 to 16, all with the same layout."""
     return PrintStatement(
-        [Call("faktorial", [argument], line=line, column=7)], line=line, column=1
+        [Call("faktorial", [argument], line=line, column=7, data_type=INT)],
+        line=line,
+        column=1,
     )
 
 
-FAKTORIAL = Program(
+FACTORIAL_AST = Program(
     [
         # PR KILA MAX = sest TECKA
         ConstantDeclaration(
-            DataType.INT, "MAX", Number(6, line=4, column=15), line=4, column=1
+            INT, "MAX", Number(6, line=4, column=15, data_type=INT), line=4, column=1
         ),
         # CVIK KILA faktorial(KILA n) { ... }
         FunctionDeclaration(
-            DataType.INT,
+            INT,
             "faktorial",
-            [Parameter(DataType.INT, "n", line=6, column=21)],
+            [Parameter(INT, "n", line=6, column=21)],
             Block(
                 [
                     IfStatement(
                         BinaryOperation(
                             "<=",
-                            Variable("n", line=7, column=14),
-                            Number(1, line=7, column=19),
+                            Variable("n", line=7, column=14, data_type=INT),
+                            Number(1, line=7, column=19, data_type=INT),
                             line=7,
                             column=16,
+                            data_type=BOOL,
                         ),
                         Block(
-                            [ReturnStatement(Number(1, line=8, column=14), line=8, column=9)],
+                            [
+                                ReturnStatement(
+                                    Number(1, line=8, column=14, data_type=INT), line=8, column=9
+                                )
+                            ],
                             line=7,
                             column=26,
                         ),
@@ -250,23 +284,26 @@ FAKTORIAL = Program(
                     ReturnStatement(
                         BinaryOperation(
                             "*",
-                            Variable("n", line=10, column=10),
+                            Variable("n", line=10, column=10, data_type=INT),
                             Call(
                                 "faktorial",
                                 [
                                     BinaryOperation(
                                         "-",
-                                        Variable("n", line=10, column=24),
-                                        Number(1, line=10, column=28),
+                                        Variable("n", line=10, column=24, data_type=INT),
+                                        Number(1, line=10, column=28, data_type=INT),
                                         line=10,
                                         column=26,
+                                        data_type=INT,
                                     )
                                 ],
                                 line=10,
                                 column=14,
+                                data_type=INT,
                             ),
                             line=10,
                             column=12,
+                            data_type=INT,
                         ),
                         line=10,
                         column=5,
@@ -278,43 +315,52 @@ FAKTORIAL = Program(
             line=6,
             column=1,
         ),
-        _print_factorial(Number(0, line=13, column=17), 13),
-        _print_factorial(Number(5, line=14, column=17), 14),
-        _print_factorial(Variable("MAX", line=15, column=17), 15),
-        _print_factorial(Number(10, line=16, column=17), 16),
+        _print_factorial(Number(0, line=13, column=17, data_type=INT), 13),
+        _print_factorial(Number(5, line=14, column=17, data_type=INT), 14),
+        _print_factorial(Variable("MAX", line=15, column=17, data_type=INT), 15),
+        _print_factorial(Number(10, line=16, column=17, data_type=INT), 16),
     ],
     line=2,
     column=1,
 )
 
-VETVENI = Program(
+BRANCHING_AST = Program(
     [
         # KILA vaha = osmdesat TECKA
         VariableDeclaration(
-            DataType.INT,
-            [VariableInit("vaha", Number(80, line=5, column=13), line=5, column=6)],
+            INT,
+            [
+                VariableInit(
+                    "vaha", Number(80, line=5, column=13, data_type=INT), line=5, column=6
+                )
+            ],
             line=5,
             column=1,
         ),
         # KILA bench = sto dvacet TECKA
         VariableDeclaration(
-            DataType.INT,
-            [VariableInit("bench", Number(120, line=6, column=14), line=6, column=6)],
+            INT,
+            [
+                VariableInit(
+                    "bench", Number(120, line=6, column=14, data_type=INT), line=6, column=6
+                )
+            ],
             line=6,
             column=1,
         ),
         # TAKJAK silnej = bench >= vaha TECKA
         VariableDeclaration(
-            DataType.BOOL,
+            BOOL,
             [
                 VariableInit(
                     "silnej",
                     BinaryOperation(
                         ">=",
-                        Variable("bench", line=7, column=17),
-                        Variable("vaha", line=7, column=26),
+                        Variable("bench", line=7, column=17, data_type=INT),
+                        Variable("vaha", line=7, column=26, data_type=INT),
                         line=7,
                         column=23,
+                        data_type=BOOL,
                     ),
                     line=7,
                     column=8,
@@ -325,23 +371,32 @@ VETVENI = Program(
         ),
         # TAKJAK linej = NESMYSL TECKA
         VariableDeclaration(
-            DataType.BOOL,
-            [VariableInit("linej", Boolean(False, line=8, column=16), line=8, column=8)],
+            BOOL,
+            [
+                VariableInit(
+                    "linej", Boolean(False, line=8, column=16, data_type=BOOL), line=8, column=8
+                )
+            ],
             line=8,
             column=1,
         ),
         # KILA vic TECKA
-        VariableDeclaration(
-            DataType.INT, [VariableInit("vic", None, line=9, column=6)], line=9, column=1
-        ),
+        VariableDeclaration(INT, [VariableInit("vic", None, line=9, column=6)], line=9, column=1),
         # PAKLIZE (silnej A NE linej) { ... } JINAC { ... }
         IfStatement(
             BinaryOperation(
                 "A",
-                Variable("silnej", line=11, column=10),
-                UnaryOperation("NE", Variable("linej", line=11, column=22), line=11, column=19),
+                Variable("silnej", line=11, column=10, data_type=BOOL),
+                UnaryOperation(
+                    "NE",
+                    Variable("linej", line=11, column=22, data_type=BOOL),
+                    line=11,
+                    column=19,
+                    data_type=BOOL,
+                ),
                 line=11,
                 column=17,
+                data_type=BOOL,
             ),
             Block(
                 [PrintStatement([String("makáč", line=12, column=11)], line=12, column=5)],
@@ -360,10 +415,11 @@ VETVENI = Program(
         IfStatement(
             BinaryOperation(
                 "<",
-                Variable("bench", line=17, column=10),
-                Number(100, line=17, column=18),
+                Variable("bench", line=17, column=10, data_type=INT),
+                Number(100, line=17, column=18, data_type=INT),
                 line=17,
                 column=16,
+                data_type=BOOL,
             ),
             Block(
                 [PrintStatement([String("začátečník", line=18, column=11)], line=18, column=5)],
@@ -373,10 +429,11 @@ VETVENI = Program(
             IfStatement(
                 BinaryOperation(
                     "<",
-                    Variable("bench", line=19, column=18),
-                    Number(150, line=19, column=26),
+                    Variable("bench", line=19, column=18, data_type=INT),
+                    Number(150, line=19, column=26, data_type=INT),
                     line=19,
                     column=24,
+                    data_type=BOOL,
                 ),
                 Block(
                     [PrintStatement([String("pokročilý", line=20, column=11)], line=20, column=5)],
@@ -396,7 +453,10 @@ VETVENI = Program(
         ),
         # ZARVI(silnej, linej) TECKA
         PrintStatement(
-            [Variable("silnej", line=25, column=7), Variable("linej", line=25, column=15)],
+            [
+                Variable("silnej", line=25, column=7, data_type=BOOL),
+                Variable("linej", line=25, column=15, data_type=BOOL),
+            ],
             line=25,
             column=1,
         ),
@@ -405,16 +465,18 @@ VETVENI = Program(
             [
                 BinaryOperation(
                     "NEBO",
-                    Variable("linej", line=26, column=7),
+                    Variable("linej", line=26, column=7, data_type=BOOL),
                     BinaryOperation(
                         "==",
-                        Variable("bench", line=26, column=18),
-                        Number(0, line=26, column=27),
+                        Variable("bench", line=26, column=18, data_type=INT),
+                        Number(0, line=26, column=27, data_type=INT),
                         line=26,
                         column=24,
+                        data_type=BOOL,
                     ),
                     line=26,
                     column=13,
+                    data_type=BOOL,
                 )
             ],
             line=26,
@@ -427,13 +489,15 @@ VETVENI = Program(
                     "NE",
                     BinaryOperation(
                         "!=",
-                        Variable("vaha", line=27, column=11),
-                        Number(80, line=27, column=19),
+                        Variable("vaha", line=27, column=11, data_type=INT),
+                        Number(80, line=27, column=19, data_type=INT),
                         line=27,
                         column=16,
+                        data_type=BOOL,
                     ),
                     line=27,
                     column=7,
+                    data_type=BOOL,
                 )
             ],
             line=27,
@@ -441,43 +505,46 @@ VETVENI = Program(
         ),
         # vic = PAKLIZE (vaha > bench) vaha JINAC bench TECKA
         Assignment(
-            ["vic"],
+            [Variable("vic", line=29, column=1, data_type=INT)],
             Ternary(
                 BinaryOperation(
                     ">",
-                    Variable("vaha", line=29, column=16),
-                    Variable("bench", line=29, column=23),
+                    Variable("vaha", line=29, column=16, data_type=INT),
+                    Variable("bench", line=29, column=23, data_type=INT),
                     line=29,
                     column=21,
+                    data_type=BOOL,
                 ),
-                Variable("vaha", line=29, column=30),
-                Variable("bench", line=29, column=41),
+                Variable("vaha", line=29, column=30, data_type=INT),
+                Variable("bench", line=29, column=41, data_type=INT),
                 line=29,
                 column=7,
+                data_type=INT,
             ),
             line=29,
             column=1,
         ),
         # ZARVI(vic) TECKA
-        PrintStatement([Variable("vic", line=30, column=7)], line=30, column=1),
+        PrintStatement([Variable("vic", line=30, column=7, data_type=INT)], line=30, column=1),
         # COPAK (bench / sto) { DYZ nula: ... DYZ jedna: ... VOSTATNI: ... }
         SwitchStatement(
             BinaryOperation(
                 "/",
-                Variable("bench", line=32, column=8),
-                Number(100, line=32, column=16),
+                Variable("bench", line=32, column=8, data_type=INT),
+                Number(100, line=32, column=16, data_type=INT),
                 line=32,
                 column=14,
+                data_type=INT,
             ),
             [
                 SwitchCase(
-                    Number(0, line=33, column=9),
+                    Number(0, line=33, column=9, data_type=INT),
                     [PrintStatement([String("nic", line=33, column=21)], line=33, column=15)],
                     line=33,
                     column=5,
                 ),
                 SwitchCase(
-                    Number(1, line=34, column=9),
+                    Number(1, line=34, column=9, data_type=INT),
                     [PrintStatement([String("stovka", line=34, column=22)], line=34, column=16)],
                     line=34,
                     column=5,
@@ -493,7 +560,7 @@ VETVENI = Program(
 )
 
 AST_EXAMPLES: dict[str, Program] = {
-    "cykly": CYKLY,
-    "faktorial": FAKTORIAL,
-    "vetveni": VETVENI,
+    "cykly": LOOPS_AST,
+    "faktorial": FACTORIAL_AST,
+    "vetveni": BRANCHING_AST,
 }
