@@ -2,7 +2,8 @@
 
 Role: interface between semantics and synthesis (AGENTS.md, rule 1), see docs/architektura.md.
 Produced by: analysis/semantics.py.
-Consumed by: analysis/semantics.py; synthesis/generator.py not yet (analyze() returns None).
+Consumed by: analysis/semantics.py only; the generator gets types from the AST
+    (Expression.data_type) and assigns addresses itself.
 Responsible for:
     - the Symbol data class (name, kind, type, level, address)
     - opening and closing scopes, adding symbols, looking them up from the innermost scope

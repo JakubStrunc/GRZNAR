@@ -6,6 +6,7 @@ Output: optimized Program passed to generator.py.
 Responsible for:
     - constant folding: `2 * 3 + x` -> `6 + x`
     - dead branch elimination: dropping a branch whose condition is known at compile time
+    - keeping data_type on the nodes it creates (a folded Number keeps the type)
 Not responsible for:
     - changing what the program does
     - reporting semantic errors (semantics.py)
