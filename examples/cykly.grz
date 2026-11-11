@@ -1,1 +1,38 @@
-// Cykly: while/for, vnořené cykly a podmínka ukončení.
+// Cykly: DOKAVAD (while), SERIE (for) s krokem, vnořené cykly
+// s KASLU NA TO (break) a MAKEJ … DOKAVAD (do-while).
+JDEM NA TO KURVA
+
+KILA i = jedna TECKA
+KILA soucet = nula TECKA
+KILA r, s, n TECKA
+
+// while: součet 1 až 10
+DOKAVAD (i <= deset) {
+    soucet = soucet + i TECKA
+    i = i + jedna TECKA
+}
+ZARVI(soucet) TECKA
+
+// for s krokem: odpočet
+SERIE i = pet DO jedna PO -jedna {
+    ZARVI(i) TECKA
+}
+
+// vnořené cykly: dvojice (r, s), kde s <= r
+SERIE r = jedna DO tri {
+    SERIE s = jedna DO tri {
+        PAKLIZE (s > r) {
+            KASLU NA TO TECKA
+        }
+        ZARVI(r, s) TECKA
+    }
+}
+
+// do-while: dělení třemi, dokud něco zbývá
+n = sto TECKA
+MAKEJ {
+    ZARVI(n) TECKA
+    n = n / tri TECKA
+} DOKAVAD (n > nula) TECKA
+
+HOTOVO VOLE

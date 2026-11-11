@@ -1,11 +1,12 @@
 # Grznar++: specifikace jazyka
 
-Kompletní přehled konstrukcí jazyka Grznar++. Slouží jako podklad pro
-`docs/gramatika.ebnf`, `src/grznar/analysis/tokens.py` a `ast_nodes.py`.
+Kompletní přehled konstrukcí jazyka Grznar++. Formální zápis je v `docs/gramatika.ebnf`,
+tady je význam a slovník. Slouží jako podklad pro `src/grznar/analysis/tokens.py`
+a `ast_nodes.py`.
 
-Klíčová slova a číslovky se píšou **bez diakritiky**. Všechna klíčová slova se píšou
-**velkými písmeny**, číslovky malými. Každé klíčové slovo pochází buď
-z Grznárova slovníku z videí, z posilovny, nebo z plzeňského nářečí (sloupec **Původ**
+Klíčová slova a číslovky se píšou **bez diakritiky**. Klíčová slova se píšou
+**velkými písmeny**, číslovky malými. Každé klíčové slovo pochází z Grznárova slovníku
+z videí, z posilovny, z plzeňského nářečí nebo z hovorové češtiny (sloupec **Původ**
 v přehledu na konci).
 
 ---
@@ -14,13 +15,16 @@ v přehledu na konci).
 
 | Konstrukce | Zápis |
 |---|---|
-| Hlavní program | `JDEM NA TO KURVA { … } HOTOVO VOLE` |
-| Globální deklarace | před `JDEM NA TO KURVA` (konstanty, proměnné, funkce) |
-| Blok | `{ … }`, vlastní rozsah platnosti proměnných |
+| Program | `JDEM NA TO KURVA … HOTOVO VOLE` |
+| Položky programu | konstanty, proměnné, funkce a příkazy v libovolném pořadí, deklarace před použitím |
+| Globální proměnné | všechno deklarované přímo v programu (mimo `CVIK`) |
+| Blok | `{ … }` u funkce, podmínky a cyklu, vlastní rozsah platnosti proměnných |
+
+Funkce (`CVIK`) se definují jen na úrovni programu, vnořené funkce nejsou.
 
 ## 2. Číselné literály
 
-Čísla se píšou slovy, bez diakritiky.
+Čísla se píšou jen slovy, číslice (`42`) nejsou povolené. Rozsah je 0 až 999 999.
 
 ### Základní slova
 
@@ -60,7 +64,7 @@ v přehledu na konci).
 | 500 až 900 | `pet set` … `devet set` |
 | 1 000 | `tisic` |
 | 2 000 až 4 000 | `dva tisice` … `ctyri tisice` |
-| 5 000 a více | `pet tisic`, `dvacet tisic` … |
+| 5 000 a více | `pet tisic`, `dvacet tisic`, `sto dvacet tri tisic` … |
 
 ### Skládání
 
@@ -71,41 +75,41 @@ v přehledu na konci).
 | 342 | `tri sta ctyricet dva` |
 | 1 999 | `tisic devet set devadesat devet` |
 | 25 000 | `dvacet pet tisic` |
-| -7 | `MINUS sedm` |
+| -7 | `-sedm` (unární mínus, řeší parser) |
 | 3,14 | `tri CELA ctrnact` |
+| 2,5 | `dva CELA pet` |
+| 3,05 | `tri CELA nula pet` |
+
+Desetinná část za `CELA` má nejvýš dvě místa a čte se jako v řeči: `pet` je `,5`,
+`ctrnact` je `,14`, `nula pet` je `,05`.
 
 ## 3. Datové typy
 
-| Typ | Klíčové slovo | Literály |
-|---|---|---|
-| Celé číslo | `KILA` | `nula`, `ctyricet dva`, `MINUS sedm` |
-| Boolean | `TAKJAK` | `JO`, `NESMYSL` |
-| Desetinné číslo | `GRAMAZ` | `tri CELA ctrnact` |
-| Řetězec | `KECY` | `"ahoj"` |
-| Pole | `KILA kotouce[deset] TECKA` | `{jedna, dva, tri}` |
-| Struktura | `TRENINKOVY PLAN` | (nemá literál) |
+| Typ | Klíčové slovo | Literály | Výpis `ZARVI` |
+|---|---|---|---|
+| Celé číslo | `KILA` | `nula`, `ctyricet dva`, `-sedm` | `42` |
+| Desetinné číslo (pevná řádová čárka, 2 místa) | `GRAMAZ` | `tri CELA ctrnact` | `3,14`, vždy dvě místa |
+| Pravdivostní hodnota | `TAKJAK` | `JO`, `NESMYSL` | `JO` / `NESMYSL` |
+| Řetězec | `KECY` | `"ahoj"`, escape jen `\"` a `\\` | text bez uvozovek |
+
+- `KILA` se do `GRAMAZ` převede sám (`GRAMAZ g = pet TECKA`), opačně je to `TYPE_MISMATCH`.
+- `+` u dvou `KECY` je spojení řetězců. Jiné operace s `KECY` nejsou.
+- Podmínky (`PAKLIZE`, `DOKAVAD`, `AZ`, ternár) musí být `TAKJAK`.
 
 ```
 KILA objem = nula TECKA
 TAKJAK splneno = NESMYSL TECKA
 GRAMAZ davka = tri CELA pet TECKA
-KILA kotouce[pet] TECKA
 KECY jmeno = "Franta" TECKA
-
-TRENINKOVY PLAN Zavodnik {
-    KILA vaha TECKA
-    KILA vyska TECKA
-}
 ```
 
 ## 4. Deklarace
 
 | Konstrukce | Zápis |
 |---|---|
-| Konstanta | `PR MAX = pet TECKA` |
+| Konstanta | `PR KILA MAX = pet TECKA` (hodnota je jen literál) |
 | Proměnná | `KILA x TECKA` / `KILA x = pet TECKA` |
-| Více proměnných | `KILA a, b, c TECKA` |
-| Pole | `KILA kotouce[deset] TECKA` |
+| Více proměnných | `KILA a, b = dva, c TECKA` |
 
 ## 5. Přiřazení
 
@@ -114,8 +118,6 @@ TRENINKOVY PLAN Zavodnik {
 | Přiřazení | `x = pet TECKA` |
 | Násobné přiřazení | `a = b = c = nula TECKA` |
 | Paralelní přiřazení | `{a, b} = {b, a} TECKA` |
-| Složené přiřazení | `x += pet TECKA` `x -= jedna TECKA` `x *= dva TECKA` `x /= dva TECKA` |
-| Inkrement / dekrement | `x++ TECKA` `x-- TECKA` |
 | Ternární operátor | `x = PAKLIZE (a > b) a JINAC b TECKA` |
 
 ## 6. Operátory a priorita
@@ -132,7 +134,10 @@ Od nejnižší priority po nejvyšší:
 | 6 | `+` `-` | zleva |
 | 7 | `*` `/` `%` | zleva |
 | 8 | unární `-` | unární |
-| 9 | volání `f(…)`, indexace `a[i]`, přístup `Z.vaha`, závorky | |
+| 9 | volání `f(…)`, závorky | |
+
+- `/` u `KILA` dělí celočíselně a zaokrouhluje k nule (jako C).
+- `A` a `NEBO` nemají zkrácené vyhodnocení, vyhodnotí se vždy obě strany.
 
 ## 7. Podmínky
 
@@ -143,11 +148,15 @@ Od nejnižší priority po nejvyšší:
 | Else if | `PAKLIZE (…) { … } JINAC PAKLIZE (…) { … }` |
 | Switch | `COPAK (d) { DYZ jedna: … DYZ dva: … VOSTATNI: … }` |
 
+- Blok `{ }` za `PAKLIZE` a `JINAC` je povinný.
+- `COPAK` nepropadává: větev končí dalším `DYZ`, `VOSTATNI` nebo `}`. Návěští `DYZ` je
+  celočíselný literál nebo konstanta `PR`.
+
 ```
 COPAK (d) {
-    DYZ jedna: ZARVI(jedna) TECKA
-    DYZ dva: ZARVI(dva) TECKA
-    VOSTATNI: ZARVI(nula) TECKA
+    DYZ jedna: ZARVI("jedna") TECKA
+    DYZ dva: ZARVI("dva") TECKA
+    VOSTATNI: ZARVI("neco jinyho") TECKA
 }
 ```
 
@@ -155,14 +164,16 @@ COPAK (d) {
 
 | Konstrukce | Zápis |
 |---|---|
-| For | `SERIE i = jedna DO deset { … }` |
-| For s krokem | `SERIE i = deset DO jedna PO MINUS jedna { … }` |
 | While | `DOKAVAD (x < deset) { … }` |
+| For | `SERIE i = jedna DO deset { … }` |
+| For s krokem | `SERIE i = deset DO jedna PO -jedna { … }` |
 | Do-while | `MAKEJ { … } DOKAVAD (x < deset) TECKA` |
 | Repeat-until | `MAKEJ { … } AZ (x >= deset) TECKA` |
-| Foreach | `KAZDEJ k Z kotouce { … }` |
 | Break | `KASLU NA TO TECKA` |
 | Continue | `JEDEM TECKA` |
+
+U `SERIE` musí být proměnná deklarovaná dřív jako `KILA`, obě meze se počítají včetně
+a krok `PO` je nenulová celočíselná konstanta (výchozí je `jedna`).
 
 ## 9. Podprogramy
 
@@ -170,11 +181,9 @@ COPAK (d) {
 |---|---|
 | Funkce s návratovou hodnotou | `CVIK KILA bench(KILA vaha) { VPAL vaha * dva TECKA }` |
 | Procedura bez návratové hodnoty | `CVIK rozcvicka() { … VPAL TECKA }` |
-| Parametry hodnotou | `CVIK f(KILA x)` |
-| Parametry odkazem | `CVIK f(KILA &x)` |
+| Parametry | jen hodnotou: `CVIK f(KILA x, GRAMAZ y)` |
 | Rekurze | `VPAL n * faktorial(n - jedna) TECKA` |
-| Vnořené funkce | funkce uvnitř funkce, přístup k proměnným nadřazené |
-| Volání | `bench(pet) TECKA` / `x = bench(pet) TECKA` |
+| Volání | `rozcvicka() TECKA` / `x = bench(pet) TECKA` |
 
 ```
 CVIK KILA faktorial(KILA n) {
@@ -189,16 +198,10 @@ CVIK KILA faktorial(KILA n) {
 
 | Konstrukce | Zápis |
 |---|---|
-| Výpis | `ZARVI(x) TECKA` / `ZARVI("text") TECKA` |
-| Načtení | `SEZER(x) TECKA` |
+| Výpis | `ZARVI(x) TECKA` / `ZARVI("x je", x) TECKA` – hodnoty oddělené mezerou, na konci nový řádek |
+| Načtení | `SEZER(x) TECKA` – celé číslo do proměnné `KILA` |
 
-## 11. Vestavěné funkce
-
-| Funkce | Popis |
-|---|---|
-| `KOLIK(pole)` | počet prvků pole |
-
-## 12. Výplňová slova
+## 11. Výplňová slova
 
 Slovo, které lexer přeskakuje stejně jako mezery. Dá se kdekoli mezi tokeny a nic nedělá.
 
@@ -206,12 +209,12 @@ Slovo, které lexer přeskakuje stejně jako mezery. Dá se kdekoli mezi tokeny 
 |---|---|
 | `PROSTE` | `PROSTE ZARVI(objem) TECKA` |
 
-## 13. Komentáře
+## 12. Komentáře
 
 | Konstrukce | Zápis |
 |---|---|
 | Řádkový | `// do konce řádku` |
-| Blokový | `/* přes více řádků */` |
+| Blokový | `/* přes více řádků */` (nevnořuje se) |
 
 ---
 
@@ -219,33 +222,33 @@ Slovo, které lexer přeskakuje stejně jako mezery. Dá se kdekoli mezi tokeny 
 
 | Klíčové slovo | Význam | Původ |
 |---|---|---|
-| `JDEM NA TO KURVA` | začátek hlavního programu | Grznár: „tak jdem na to“ |
+| `JDEM NA TO KURVA` | začátek programu | Grznár: „tak jdem na to“ |
 | `HOTOVO VOLE` | konec programu | Grznár: „vole“ v každé větě |
 | `TECKA` | konec příkazu (místo středníku) | Grznár: „…a tečka“ |
 | `PR` | konstanta | posilovna: osobní rekord (PR) |
 | `KILA` | celé číslo | Grznár: „dám 50 kg míň“ |
-| `TAKJAK` | boolean | doplnit |
 | `GRAMAZ` | desetinné číslo | posilovna |
+| `TAKJAK` | pravdivostní hodnota | hovorová čeština: „takjak“ = tak jako tak, buď, anebo |
 | `KECY` | řetězec | Grznár: „máte jenom kecy“ |
-| `TRENINKOVY PLAN` | struktura | posilovna |
 | `JO` / `NESMYSL` | true / false | Grznár: „jo“, „to je prostě nesmysl“ |
+| `CELA` | desetinná čárka v číslovce | číslovky: „tři celá čtrnáct“ |
 | `PAKLIZE` | if, ternární operátor | Grznár: „pakliže to nechápete“ |
 | `JINAC` | else | plzeňské nářečí |
 | `COPAK` / `DYZ` / `VOSTATNI` | switch / case / default | plzeňské nářečí |
-| `SERIE` / `DO` / `PO` | for | Grznár: „dvě tři série“, „po deseti“ |
 | `DOKAVAD` | while, podmínka do-while | plzeňské nářečí |
-| `MAKEJ` / `AZ` | do-while, repeat-until | doplnit |
-| `KAZDEJ` / `Z` | foreach | Grznár: „každej sval“ |
+| `SERIE` / `DO` / `PO` | for | Grznár: „dvě tři série“, „po deseti“ |
+| `MAKEJ` / `AZ` | do-while, repeat-until | posilovna: „makej!“; čeština: „opakuj, až…“ |
 | `KASLU NA TO` | break | Grznár: „kašlu na to“ |
 | `JEDEM` | continue | Grznár: „jedeme dál“ |
 | `CVIK` | funkce | Grznár: „dneska novejch cviků“ |
 | `VPAL` | return | Grznár: „tak vám to prostě vpálím“ |
 | `ZARVI` | výpis | Grznár: „co tady řvou v posilovně“ |
 | `SEZER` | načtení vstupu | Grznár: „žerte“ |
-| `KOLIK` | počet prvků pole | Grznár: „kolik měříš“ |
 | `A` / `NEBO` / `NE` | AND / OR / NOT | čeština |
-| `MINUS`, `CELA` | záporné a desetinné číslo | číslovky |
 | `PROSTE` | výplňové slovo (ignoruje se) | Grznár |
+
+Operátory a oddělovače: `=` `==` `!=` `<` `<=` `>` `>=` `+` `-` `*` `/` `%` `(` `)` `{` `}`
+`,` `:` `"` `//` `/*` `*/`.
 
 ---
 
@@ -253,92 +256,65 @@ Slovo, které lexer přeskakuje stejně jako mezery. Dá se kdekoli mezi tokeny 
 
 ```
 // Výpočet tréninkového objemu
-PR pocet_serii = pet TECKA
+JDEM NA TO KURVA
+
+PR KILA POCET_SERII = pet TECKA
 KILA objem = nula TECKA
-KILA kotouce[pet] TECKA
+KILA i TECKA
 
 CVIK KILA bench(KILA vaha) {
     VPAL vaha * dva TECKA
 }
 
-CVIK KILA faktorial(KILA n) {
-    PAKLIZE (n <= jedna) {
-        VPAL jedna TECKA
+SERIE i = jedna DO POCET_SERII {
+    objem = objem + bench(i * deset) TECKA
+    PAKLIZE (objem > dve ste) {
+        KASLU NA TO TECKA
     }
-    VPAL n * faktorial(n - jedna) TECKA
 }
 
-JDEM NA TO KURVA {
-    SERIE i = nula DO pocet_serii - jedna {
-        kotouce[i] = (i + jedna) * deset TECKA
-    }
+TAKJAK splneno = objem > sto A NE NESMYSL TECKA
+PAKLIZE (splneno) {
+    PROSTE ZARVI("objem", objem) TECKA
+} JINAC {
+    ZARVI(nula) TECKA
+}
 
-    KAZDEJ k Z kotouce {
-        objem += bench(k) TECKA
-        PAKLIZE (objem > dve ste) {
-            KASLU NA TO TECKA
-        }
-    }
-
-    TAKJAK splneno = objem > sto A NE NESMYSL TECKA
-    PAKLIZE (splneno) {
-        PROSTE ZARVI(objem) TECKA
-    } JINAC {
-        ZARVI(nula) TECKA
-    }
-
-    COPAK (KOLIK(kotouce)) {
-        DYZ pet: ZARVI(jedna) TECKA
-        VOSTATNI: ZARVI(nula) TECKA
-    }
-
-    ZARVI(faktorial(pet)) TECKA
-} HOTOVO VOLE
+HOTOVO VOLE
 ```
 
 ---
 
 ## Poznámky pro lexer a parser
 
-- **Bez diakritiky:** klíčová slova a číslovky jsou definovaná bez diakritiky. Pokud chceme
-  povolit i zápis s diakritikou (`čtyři`, `KAŠLU`), lexer ji před porovnáním odstraní.
-  Identifikátory proměnných se nenormalizují.
-- **Velká písmena:** všechna klíčová slova jsou velkými písmeny, číslovky a identifikátory
-  malými. Lexer rozlišuje velikost písmen: `a` je proměnná, `A` je AND, `cvik` je obyčejný
-  identifikátor, `CVIK` je funkce. Díky tomu jsou klíčová slova v kódu hned vidět.
-- **Číslovky:** lexer spojí po sobě jdoucí číselná slova do jednoho tokenu `NUMBER`
-  s vypočtenou hodnotou (`tri sta ctyricet dva` → `NUMBER(342)`). Neplatné složení
-  (`dvacet dvacet`, `sto sto`) je lexikální chyba.
-- **Záporná a desetinná čísla:** `MINUS` před číslovkou je unární mínus a řeší ho parser.
-  `CELA` mezi dvěma číslovkami vytvoří desetinné číslo (`tri CELA ctrnact` → `3.14`).
-- **Rezervovaná slova:** všechna klíčová slova, číslovky i výplňová slova jsou rezervovaná,
-  proměnná se nemůže jmenovat `pet` ani `sto`. Klíčová slova jsou rezervovaná jen velkými
-  písmeny, takže `z`, `na` nebo `to` malými jsou normální identifikátory.
-- **`TECKA` místo středníku:** lexer převede `TECKA` na token `STATEMENT_END`, parser pracuje
-  stejně jako se středníkem. S číslovkami se to netluče, `TECKA` není číselné slovo.
+- **Diakritika:** mimo řetězce a komentáře je povolené jen ASCII. Znak s diakritikou
+  v kódu (`počet`, `KAŠLU`) je `UNKNOWN_CHARACTER`. V řetězcích a komentářích je dovolené
+  cokoli z UTF-8, znak se v PL/0 uloží jako číslo (kódový bod). Nic se nenormalizuje,
+  takže každé slovo má jen jeden zápis. Soubor se čte jako `utf-8-sig` kvůli BOM z Notepadu.
+- **Velká písmena:** lexer rozlišuje velikost písmen: `a` je proměnná, `A` je AND, `cvik` je
+  obyčejný identifikátor, `CVIK` je funkce. Identifikátor může mít velká písmena
+  i číslice (`MAX`, `x2`), jen nesmí být klíčovým slovem.
+- **Číslovky:** lexer spojí po sobě jdoucí číselná slova (včetně `CELA`) do jednoho tokenu
+  `NUMBER` s vypočtenou hodnotou (`tri sta ctyricet dva` → `NUMBER(342)`). Neplatné složení
+  (`dvacet dvacet`, `sto sto`, `dva tisic`) je `INVALID_NUMBER`, víc než 999 999 je
+  `NUMBER_TOO_LARGE`.
+- **Rezervovaná slova:** všechna klíčová slova (každé slovo zvlášť, tedy i `NA`, `TO`,
+  `KURVA`, `HOTOVO`, `VOLE`) a všechny číslovky včetně `ste`, `sta`, `set`, `tisice`.
+  Proměnná se nemůže jmenovat `pet` ani `sto`. Klíčová slova jsou rezervovaná jen velkými
+  písmeny, takže `na` nebo `to` malými jsou normální identifikátory.
+- **`TECKA` místo středníku:** lexer převede `TECKA` na token `STATEMENT_END`.
 - **Výplňová slova:** lexer `PROSTE` zahodí stejně jako mezery, parser ho nikdy nevidí.
-- **Víceslovná klíčová slova:** `JDEM NA TO KURVA`, `HOTOVO VOLE`, `KASLU NA TO`
-  a `TRENINKOVY PLAN` jsou pro lexer samostatné tokeny, parser čeká jejich posloupnost.
-  `NA` a `TO` se tak objevují ve dvou konstrukcích, parser je rozliší podle prvního slova.
-  `JDEM` (začátek programu) a `JEDEM` (continue) jsou dvě různá slova.
-- **`NE` vs. `NESMYSL`:** `NE` je operátor NOT, `NESMYSL` je literál false. Lexer musí
-  porovnávat celá slova, ne předpony.
+- **Víceslovná klíčová slova:** `JDEM NA TO KURVA`, `HOTOVO VOLE` a `KASLU NA TO` jsou
+  pro lexer samostatné tokeny po slovech, parser čeká jejich posloupnost. `JDEM` (začátek
+  programu) a `JEDEM` (continue) jsou dvě různá slova.
+- **Celá slova:** `NE` vs. `NESMYSL`, `DO` vs. `DOKAVAD`. Lexer porovnává celá slova,
+  ne předpony.
 - **While vs. do-while vs. repeat-until:** `DOKAVAD` na začátku příkazu je while,
   `MAKEJ { … } DOKAVAD (…)` je do-while, `MAKEJ { … } AZ (…)` je repeat-until.
 - **Ternár vs. příkaz `PAKLIZE`:** v pozici výrazu je `PAKLIZE` ternární operátor,
   v pozici příkazu podmínka.
-- **Přiřazení vs. volání:** příkaz začínající identifikátorem může být přiřazení (`x = …`),
-  složené přiřazení (`x += …`), inkrement (`x++`) nebo volání (`f(…)`). Parser rozhoduje
-  podle následujícího tokenu.
-- **Paralelní přiřazení:** příkaz začínající `{` může být blok nebo paralelní přiřazení.
-  Jednodušší alternativa je zápis `a, b = b, a TECKA`.
-- **Dvouznakové operátory:** `==` `!=` `<=` `>=` `+=` `-=` `*=` `/=` `++` `--` `//` `/*` `*/`
-  musí lexer rozpoznat dřív než jednoznakové.
-
-## Otevřené otázky
-
-- [ ] Ověřit v zadání, které konstrukce jsou povinné a které za body navíc, a vybrat rozsah.
-- [ ] Povolit i zápis klíčových slov s diakritikou?
-- [ ] Mají být povolené i číslice (`42`) vedle číslovek, nebo jen slova?
-- [ ] Nejvyšší podporované číslo (tisíce, miliony?).
-- [ ] Rozhodnout zápis paralelního přiřazení (`{a, b} = {b, a}` vs. `a, b = b, a`).
+- **Příkaz začínající identifikátorem:** `x =` je přiřazení, `f(` volání. U násobného
+  přiřazení parser pozná další cíl podle `=` za identifikátorem.
+- **Příkaz začínající `{`:** je vždy paralelní přiřazení, holý blok jako příkaz neexistuje.
+- **Dvouznakové operátory:** `==` `!=` `<=` `>=` `//` `/*` `*/` musí lexer rozpoznat dřív
+  než jednoznakové.

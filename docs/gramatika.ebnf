@@ -1,20 +1,221 @@
-(* Gramatika jazyka Grznar++ – OSNOVA, doplnit při implementaci parseru.
-   Každé pravidlo odpovídá jedné metodě v src/grznar/analysis/parser.py
-   (pravidlo `block` -> metoda `_block`), proto jsou neterminály anglicky. *)
+(* Gramatika jazyka Grznar++, zápis ISO EBNF.
+   Každé syntaktické pravidlo odpovídá jedné metodě v src/grznar/analysis/parser.py
+   (pravidlo `block` -> metoda `_block`), proto jsou neterminály anglicky.
+   Slovník a význam konstrukcí: docs/klicova-slova.md. *)
 
-(* --- Lexikální část --- *)
-(* identifier = letter , { letter | digit } ;               *)
-(* number     = digit , { digit } ;                          *)
-(* comment    = "//" , { libovolny znak } , konec radku ; (návrh) *)
 
-(* --- Program a bloky --- *)
-(* program = block ;                                         *)
-(* block   = ... ;                                           *)
+(* ===================== Lexikální část ===================== *)
+(* Řeší lexer.py konečným automatem. Klíčová slova jsou velkými písmeny, číslovky
+   malými, lexer rozlišuje velikost písmen. Mimo řetězce a komentáře je povolené jen
+   ASCII, znak s diakritikou je chyba UNKNOWN_CHARACTER. *)
 
-(* --- Příkazy --- *)
-(* statement = assignment | ... ;                            *)
+(* Písmeno identifikátoru, jen ASCII. *)
+letter = "a" | "b" | "c" | "d" | "e" | "f" | "g" | "h" | "i" | "j" | "k" | "l" | "m"
+       | "n" | "o" | "p" | "q" | "r" | "s" | "t" | "u" | "v" | "w" | "x" | "y" | "z"
+       | "A" | "B" | "C" | "D" | "E" | "F" | "G" | "H" | "I" | "J" | "K" | "L" | "M"
+       | "N" | "O" | "P" | "Q" | "R" | "S" | "T" | "U" | "V" | "W" | "X" | "Y" | "Z"
+       | "_" ;
 
-(* --- Výrazy --- *)
-(* expression = term , { ( "+" | "-" ) , term } ;            *)
-(* term       = factor , { ( "*" | "/" ) , factor } ;        *)
-(* factor     = identifier | number | "(" , expression , ")" ; *)
+(* Číslice smí být jen uvnitř identifikátoru (x2), číselný literál z číslic neexistuje. *)
+digit = "0" | "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" ;
+
+(* Identifikátor; nesmí to být klíčové slovo ani číslovka. *)
+identifier = letter , { letter | digit } ;
+
+(* Jednotky 1 až 9 (dve je jen jiný tvar pro 2). *)
+units = "jedna" | "jeden" | "jedno" | "dva" | "dve" | "tri" | "ctyri" | "pet"
+      | "sest" | "sedm" | "osm" | "devet" ;
+
+(* 10 až 19. *)
+teens = "deset" | "jedenact" | "dvanact" | "trinact" | "ctrnact" | "patnact"
+      | "sestnact" | "sedmnact" | "osmnact" | "devatenact" ;
+
+(* Celé desítky 20 až 90. *)
+tens = "dvacet" | "tricet" | "ctyricet" | "padesat" | "sedesat" | "sedmdesat"
+     | "osmdesat" | "devadesat" ;
+
+(* 1 až 99. *)
+below_hundred = units | teens | tens , [ units ] ;
+
+(* Celé stovky 100 až 900 se správným tvarem slova sto / ste / sta / set. *)
+hundreds = "sto" | "dve" , "ste" | ( "tri" | "ctyri" ) , "sta"
+         | ( "pet" | "sest" | "sedm" | "osm" | "devet" ) , "set" ;
+
+(* 1 až 999. *)
+below_thousand = hundreds , [ below_hundred ] | below_hundred ;
+
+(* Celé tisíce: tisic, po 2 až 4 tisice, jinak tisic. Samotné jedna, dva, tri, ctyri
+   před tisic být nesmí. *)
+thousands = "tisic"
+          | ( "dva" | "tri" | "ctyri" ) , "tisice"
+          | ( below_thousand - ( "jedna" | "jeden" | "jedno" | "dva" | "dve" | "tri" | "ctyri" ) ) , "tisic" ;
+
+(* Celé číslo 0 až 999 999; jiné pořadí slov je INVALID_NUMBER, víc NUMBER_TOO_LARGE. *)
+integer_number = "nula" | thousands , [ below_thousand ] | below_thousand ;
+
+(* Desetinná část za CELA, nejvýš dvě místa a čte se jako v řeči:
+   pet = ,5   ctrnact = ,14   nula pet = ,05 *)
+fraction = "nula" , [ units ] | below_hundred ;
+
+(* Číselný literál. S CELA je typu GRAMAZ, bez něj KILA. Lexer z celé posloupnosti
+   slov udělá jeden token NUMBER s hodnotou. *)
+number = integer_number , [ "CELA" , fraction ] ;
+
+(* Řetězcový literál typu KECY. Uvnitř je dovolená diakritika, escape jen \" a \\. *)
+string = '"' , { string_char | '\"' | "\\" } , '"' ;
+
+(* Libovolný znak kromě uvozovky, zpětného lomítka a konce řádku. *)
+string_char = ? libovolný znak kromě ", \ a konce řádku ? ;
+
+(* Komentáře lexer zahodí. Blokový se nevnořuje. *)
+comment = "//" , ? libovolné znaky do konce řádku ?
+        | "/*" , ? libovolné znaky ? , "*/" ;
+
+(* Výplňové slovo: lexer ho zahodí stejně jako mezeru, parser ho nikdy nevidí. *)
+filler = "PROSTE" ;
+
+
+(* ===================== Program a deklarace ===================== *)
+
+(* Celý program. Položky jdou v libovolném pořadí, platí jen „deklarace před použitím“.
+   Proměnné a konstanty deklarované tady jsou globální. *)
+program = "JDEM" , "NA" , "TO" , "KURVA" , { item } , "HOTOVO" , "VOLE" ;
+
+(* Položka hlavního programu. CVIK smí být jen tady, vnořené funkce nejsou. *)
+item = constant_decl | variable_decl | function_decl | statement ;
+
+(* Datový typ: KILA celé číslo, GRAMAZ desetinné v pevné řádové čárce,
+   TAKJAK pravdivostní hodnota, KECY řetězec. *)
+type = "KILA" | "GRAMAZ" | "TAKJAK" | "KECY" ;
+
+(* Konstanta s hodnotou známou už při překladu. *)
+constant_decl = "PR" , type , identifier , "=" , constant_value , "TECKA" ;
+
+(* Hodnota konstanty je jen literál, takže ji parser zná hned. *)
+constant_value = [ "-" ] , number | "JO" | "NESMYSL" | string ;
+
+(* Deklarace jedné nebo více proměnných stejného typu, volitelně s inicializací. *)
+variable_decl = type , variable_init , { "," , variable_init } , "TECKA" ;
+
+(* Jedna proměnná v deklaraci. *)
+variable_init = identifier , [ "=" , expression ] ;
+
+(* Funkce s návratovým typem, nebo bez typu procedura. *)
+function_decl = "CVIK" , [ type ] , identifier , "(" , [ parameter , { "," , parameter } ] , ")" , block ;
+
+(* Parametr předávaný hodnotou. *)
+parameter = type , identifier ;
+
+(* Blok těla funkce, podmínky nebo cyklu; má vlastní rozsah platnosti proměnných. *)
+block = "{" , { block_item } , "}" ;
+
+(* Položka bloku. Holý blok jako příkaz neexistuje, takže `{` na začátku příkazu
+   je vždy paralelní přiřazení. *)
+block_item = variable_decl | statement ;
+
+
+(* ===================== Příkazy ===================== *)
+
+(* Příkaz. Podle prvního tokenu je jasné, o který jde; u identifikátoru rozhodne
+   druhý token (`=` přiřazení, `(` volání). *)
+statement = assignment | call_statement | parallel_assignment | if_statement
+          | switch_statement | while_statement | for_statement | do_statement
+          | break_statement | continue_statement | return_statement
+          | print_statement | read_statement ;
+
+(* Přiřazení, i násobné a = b = c = nula. Další cíl parser pozná podle `=`
+   za identifikátorem (výhled o dva tokeny). *)
+assignment = identifier , "=" , { identifier , "=" } , expression , "TECKA" ;
+
+(* Volání funkce jako samostatný příkaz, návratová hodnota se zahodí. *)
+call_statement = call , "TECKA" ;
+
+(* Paralelní přiřazení {a, b} = {b, a}: nejdřív se spočítají všechny pravé strany,
+   pak se přiřadí. Počet stran musí sedět (kontroluje semantics.py). *)
+parallel_assignment = "{" , identifier , { "," , identifier } , "}" , "="
+                    , "{" , expression , { "," , expression } , "}" , "TECKA" ;
+
+(* Podmínka. Blok je povinný, takže JINAC patří vždy k nejbližšímu PAKLIZE.
+   JINAC PAKLIZE dává else-if. *)
+if_statement = "PAKLIZE" , "(" , expression , ")" , block , [ "JINAC" , ( if_statement | block ) ] ;
+
+(* Switch bez propadávání: větev končí dalším DYZ, VOSTATNI nebo `}`.
+   Druhé VOSTATNI hlásí parser jako DUPLICATE_DEFAULT. *)
+switch_statement = "COPAK" , "(" , expression , ")" , "{" , { switch_case } , [ switch_default ] , "}" ;
+
+(* Jedna větev switche. *)
+switch_case = "DYZ" , case_label , ":" , { statement } ;
+
+(* Návěští větve je celočíselný literál nebo konstanta PR typu KILA. *)
+case_label = [ "-" ] , number | identifier ;
+
+(* Výchozí větev switche. *)
+switch_default = "VOSTATNI" , ":" , { statement } ;
+
+(* Cyklus while. *)
+while_statement = "DOKAVAD" , "(" , expression , ")" , block ;
+
+(* Cyklus for: proměnná typu KILA (deklarovaná dřív) jde od první hodnoty do druhé
+   včetně. Krok PO je konstanta různá od nuly, výchozí je jedna; podle jeho znaménka
+   se pozná směr porovnání. *)
+for_statement = "SERIE" , identifier , "=" , expression , "DO" , expression
+              , [ "PO" , [ "-" ] , number ] , block ;
+
+(* Cyklus s podmínkou na konci: DOKAVAD opakuje, dokud podmínka platí (do-while),
+   AZ opakuje, dokud podmínka neplatí (repeat-until). *)
+do_statement = "MAKEJ" , block , ( "DOKAVAD" | "AZ" ) , "(" , expression , ")" , "TECKA" ;
+
+(* Break: vyskočí z nejbližšího cyklu. *)
+break_statement = "KASLU" , "NA" , "TO" , "TECKA" ;
+
+(* Continue: skočí na další průchod nejbližšího cyklu. *)
+continue_statement = "JEDEM" , "TECKA" ;
+
+(* Return; ve funkci s typem s hodnotou, v proceduře bez ní. *)
+return_statement = "VPAL" , [ expression ] , "TECKA" ;
+
+(* Výpis: hodnoty oddělené mezerou a na konci nový řádek. *)
+print_statement = "ZARVI" , "(" , expression , { "," , expression } , ")" , "TECKA" ;
+
+(* Načtení celého čísla ze vstupu do proměnné typu KILA. *)
+read_statement = "SEZER" , "(" , identifier , ")" , "TECKA" ;
+
+
+(* ===================== Výrazy ===================== *)
+(* Pravidla jdou od nejnižší priority po nejvyšší. Binární operátory jsou
+   asociativní zleva, logické operátory nemají zkrácené vyhodnocení. *)
+
+(* Výraz. *)
+expression = ternary ;
+
+(* Ternární operátor; v pozici výrazu je PAKLIZE ternár, v pozici příkazu podmínka.
+   Větev JINAC je opět výraz, takže se ternár řetězí zprava. *)
+ternary = "PAKLIZE" , "(" , expression , ")" , expression , "JINAC" , expression
+        | or_expression ;
+
+(* Logické OR. *)
+or_expression = and_expression , { "NEBO" , and_expression } ;
+
+(* Logické AND. *)
+and_expression = not_expression , { "A" , not_expression } ;
+
+(* Logické NOT, váže slaběji než porovnání: NE a == b znamená NE (a == b). *)
+not_expression = "NE" , not_expression | comparison ;
+
+(* Porovnání; nejde řetězit, a < b < c je chyba. *)
+comparison = additive , [ ( "==" | "!=" | "<" | "<=" | ">" | ">=" ) , additive ] ;
+
+(* Sčítání a odčítání; + spojuje i dva řetězce KECY. *)
+additive = term , { ( "+" | "-" ) , term } ;
+
+(* Násobení, dělení (u KILA celočíselné, zaokrouhlené k nule) a zbytek po dělení. *)
+term = unary , { ( "*" | "/" | "%" ) , unary } ;
+
+(* Unární minus. *)
+unary = "-" , unary | primary ;
+
+(* Nejjednodušší výraz: literál, volání, proměnná nebo výraz v závorce. *)
+primary = number | string | "JO" | "NESMYSL" | call | identifier | "(" , expression , ")" ;
+
+(* Volání funkce s argumenty předávanými hodnotou. *)
+call = identifier , "(" , [ expression , { "," , expression } ] , ")" ;

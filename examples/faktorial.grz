@@ -1,1 +1,18 @@
-// Faktoriál: rekurzivní volání procedury a návratové hodnoty.
+// Faktoriál: rekurzivní CVIK s parametrem hodnotou a návratovou hodnotou VPAL.
+JDEM NA TO KURVA
+
+PR KILA MAX = sest TECKA
+
+CVIK KILA faktorial(KILA n) {
+    PAKLIZE (n <= jedna) {
+        VPAL jedna TECKA
+    }
+    VPAL n * faktorial(n - jedna) TECKA
+}
+
+ZARVI(faktorial(nula)) TECKA
+ZARVI(faktorial(pet)) TECKA
+ZARVI(faktorial(MAX)) TECKA
+ZARVI(faktorial(deset)) TECKA
+
+HOTOVO VOLE
