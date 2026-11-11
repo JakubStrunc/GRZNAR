@@ -5,11 +5,17 @@ Role: interface between the generator and the interpreter (AGENTS.md, rule 1),
 Produced by: synthesis/generator.py.
 Consumed by: interpreter.py; cli.py prints them for --vypis-instrukce.
 Responsible for:
-    - the Op enum (LIT, OPR, LOD, STO, CAL, INT, JMP, JMC, RET) and the OprCode enum
-    - the Instruction data class (op, level, address) and its text form
-    - OPR numbering of the usual KIV/FJP PL/0 variant (verify against the assignment)
+    - the Op enum (LIT, OPR, LOD, STO, CAL, INT, JMP, JMC, RET, REA, WRI),
+      the OprCode and WriteMode enums
+    - the Instruction data class (op, level, address, source line) and its text form
+    - OPR numbering of the KIV/FJP PL/0 variant (NEG..DIV checked against the PL/0
+      compiler from the exercises)
 Not responsible for:
     - generating instructions (generator.py) or executing them (interpreter.py)
+
+REA and WRI work with whole integers, not single characters (team decision, a deviation
+from the character-based extended PL/0): `REA 0 0` reads an integer and pushes it,
+`WRI 0 0` pops and prints a number, `WRI 0 1` pops and prints a character (code point).
 """
 
 from dataclasses import dataclass
@@ -26,6 +32,8 @@ class Op(Enum):
     JMP = "JMP"  # unconditional jump
     JMC = "JMC"  # jump if the top of the stack is 0 (false)
     RET = "RET"  # return from a procedure
+    REA = "REA"  # read an integer from stdin and push it
+    WRI = "WRI"  # pop and print the top of the stack, kind in the address (WriteMode)
 
 
 class OprCode(Enum):
@@ -44,11 +52,19 @@ class OprCode(Enum):
     LE = 13
 
 
+class WriteMode(Enum):
+    NUMBER = 0  # print as a decimal integer
+    CHARACTER = 1  # print as one character (Unicode code point)
+
+
 @dataclass(frozen=True)
 class Instruction:
+    """One PL/0 instruction. `line` is the source line for runtime errors, 0 = unknown."""
+
     op: Op
     level: int
     address: int
+    line: int = 0
 
     def __str__(self) -> str:
         return f"{self.op.value} {self.level} {self.address}"

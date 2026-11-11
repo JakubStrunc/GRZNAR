@@ -6,8 +6,10 @@ Output: program output on stdout (compared with examples/*.out by the tests).
 Responsible for:
     - the registers p (program counter), b (activation record base), t (stack top)
     - executing instructions, procedure calls and following static links
+    - input and output through REA and WRI (WriteMode in the address)
+    - runtime errors as GrznarError with the line from Instruction.line (column 0)
 Not responsible for:
-    - anything about the source code, instructions carry no source position
+    - anything else about the source code, instructions carry only the source line
 """
 
 from grznar.synthesis.instructions import Instruction
