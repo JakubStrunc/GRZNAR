@@ -14,20 +14,22 @@ Not responsible for:
 from dataclasses import dataclass
 from enum import Enum, auto
 
+from grznar.analysis.ast_nodes import DataType
+
 
 class SymbolKind(Enum):
     VARIABLE = auto()
     CONSTANT = auto()
-    PROCEDURE = auto()
+    FUNCTION = auto()  # CVIK, with or without a return type
 
 
 @dataclass
 class Symbol:
     name: str
     kind: SymbolKind
-    type: str | None  # data type; None for procedures
+    type: DataType | None  # data type, function result type; None for a CVIK without type
     level: int  # nesting level of the declaration (for LOD/STO/CAL)
-    address: int  # address in the activation record, for a procedure its first instruction
+    address: int  # address in the activation record, for a function its first instruction
 
 
 class SymbolTable:
