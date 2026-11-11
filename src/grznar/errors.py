@@ -66,11 +66,11 @@ MESSAGES_RUDE: dict[str, str] = {
         "Do `{found}` nic nepřiřadíš. Zapomeň na všechno, co ses naučil, a začni znova."
     ),
     "DUPLICATE_DEFAULT": "Dvakrát `VOSTATNI`? Proto máte nohy jak kuřata.",
+    "RESERVED_WORD_AS_IDENTIFIER": "`{name}` je obsazený. Na tohle nemáš, vymysli si vlastní.",
     "UNDECLARED_IDENTIFIER": (
         "`{name}`? Tohle nikdo nezná. Nejdřív to nadeklaruj. Přemejšlej, používej hlavu."
     ),
     "DUPLICATE_DECLARATION": "`{name}` už tu máš, vole. Furt dokola jak debil.",
-    "RESERVED_WORD_AS_IDENTIFIER": "`{name}` je obsazený. Na tohle nemáš, vymysli si vlastní.",
     "ASSIGNMENT_TO_CONSTANT": (
         "`{name}` je rekord a rekord se nemění. Vtip je v tom, že se mi vždycky daří bejt "
         "nejlepší, ty ho nepřepíšeš."
@@ -95,6 +95,7 @@ MESSAGES_RUDE: dict[str, str] = {
     ),
     "BREAK_OUTSIDE_LOOP": "`KASLU NA TO` mimo sérii? Ještě jsi ani nezačal a už na to kašleš.",
     "CONTINUE_OUTSIDE_LOOP": "`JEDEM` kam, vole? Žádná série neběží.",
+    "ZERO_STEP": "Krok nula? Takhle se série nikdy nedokončí. Přešlapuješ na místě jak kuře, vole.",
     "DUPLICATE_CASE": (
         "`DYZ {value}` tam máš dvakrát. Spousta z vás jezdí pět sérií jak dementi, profíkovi "
         "stačí jedna."
@@ -145,11 +146,11 @@ MESSAGES_POLITE: dict[str, str] = {
         "Do `{found}` nic nepřiřadíš. Zapomeň na všechno, co ses naučil, a začni znova."
     ),
     "DUPLICATE_DEFAULT": "Dvakrát `VOSTATNI`? Proto máte nohy jak kuřata.",
+    "RESERVED_WORD_AS_IDENTIFIER": "`{name}` je obsazený. Na tohle nemáš, vymysli si vlastní.",
     "UNDECLARED_IDENTIFIER": (
         "`{name}`? Tohle nikdo nezná. Nejdřív to nadeklaruj. Přemejšlej, používej hlavu."
     ),
     "DUPLICATE_DECLARATION": "`{name}` už tu máš, [_]. Furt dokola jak [_].",
-    "RESERVED_WORD_AS_IDENTIFIER": "`{name}` je obsazený. Na tohle nemáš, vymysli si vlastní.",
     "ASSIGNMENT_TO_CONSTANT": (
         "`{name}` je rekord a rekord se nemění. Vtip je v tom, že se mi vždycky daří bejt "
         "nejlepší, ty ho nepřepíšeš."
@@ -174,6 +175,7 @@ MESSAGES_POLITE: dict[str, str] = {
     ),
     "BREAK_OUTSIDE_LOOP": "`KASLU NA TO` mimo sérii? Ještě jsi ani nezačal a už na to kašleš.",
     "CONTINUE_OUTSIDE_LOOP": "`JEDEM` kam, [_]? Žádná série neběží.",
+    "ZERO_STEP": "Krok nula? Takhle se série nikdy nedokončí. Přešlapuješ na místě jak kuře, [_].",
     "DUPLICATE_CASE": (
         "`DYZ {value}` tam máš dvakrát. Spousta z vás jezdí pět sérií jak [_], profíkovi stačí "
         "jedna."

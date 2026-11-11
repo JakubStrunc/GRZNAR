@@ -53,6 +53,7 @@ Chyby CLI nemají pozici, výpis je pak `chyba <KÓD>: <hláška>`.
 | `CODE_AFTER_END` | kód za `HOTOVO VOLE` | Po `HOTOVO VOLE` už nic. Jdi domů. Tečka. | Po `HOTOVO [_]` už nic. Jdi domů. Tečka. |
 | `INVALID_ASSIGNMENT_TARGET` | přiřazení do něčeho, co není proměnná | Do `{found}` nic nepřiřadíš. Zapomeň na všechno, co ses naučil, a začni znova. | Do `{found}` nic nepřiřadíš. Zapomeň na všechno, co ses naučil, a začni znova. |
 | `DUPLICATE_DEFAULT` | `COPAK` má víc větví `VOSTATNI` | Dvakrát `VOSTATNI`? Proto máte nohy jak kuřata. | Dvakrát `VOSTATNI`? Proto máte nohy jak kuřata. |
+| `RESERVED_WORD_AS_IDENTIFIER` | klíčové slovo nebo číslovka na místě identifikátoru (hlásí parser) | `{name}` je obsazený. Na tohle nemáš, vymysli si vlastní. | `{name}` je obsazený. Na tohle nemáš, vymysli si vlastní. |
 
 ## 3. Sémantické chyby
 
@@ -60,7 +61,6 @@ Chyby CLI nemají pozici, výpis je pak `chyba <KÓD>: <hláška>`.
 |---|---|---|---|
 | `UNDECLARED_IDENTIFIER` | nedeklarovaná proměnná nebo funkce | `{name}`? Tohle nikdo nezná. Nejdřív to nadeklaruj. Přemejšlej, používej hlavu. | `{name}`? Tohle nikdo nezná. Nejdřív to nadeklaruj. Přemejšlej, používej hlavu. |
 | `DUPLICATE_DECLARATION` | dvojí deklarace ve stejném rozsahu | `{name}` už tu máš, vole. Furt dokola jak debil. | `{name}` už tu máš, [_]. Furt dokola jak [_]. |
-| `RESERVED_WORD_AS_IDENTIFIER` | identifikátor je klíčové slovo nebo číslovka | `{name}` je obsazený. Na tohle nemáš, vymysli si vlastní. | `{name}` je obsazený. Na tohle nemáš, vymysli si vlastní. |
 | `ASSIGNMENT_TO_CONSTANT` | přiřazení do `PR` | `{name}` je rekord a rekord se nemění. Vtip je v tom, že se mi vždycky daří bejt nejlepší, ty ho nepřepíšeš. | `{name}` je rekord a rekord se nemění. Vtip je v tom, že se mi vždycky daří bejt nejlepší, ty ho nepřepíšeš. |
 | `TYPE_MISMATCH` | nesoulad typů | Čekal jsem `{expected}`, dostal jsem `{found}`. Kód je vizitka tvý inteligence a tahle vizitka je na hovno. | Čekal jsem `{expected}`, dostal jsem `{found}`. Kód je vizitka tvý inteligence a tahle vizitka je na [_]. |
 | `CONDITION_NOT_BOOLEAN` | podmínka není `TAKJAK` | Podmínka musí bejt TAKJAK. Buď JO, nebo NESMYSL. `{found}` nikoho nezajímá, stejně jako břicho. | Podmínka musí bejt TAKJAK. Buď JO, nebo NESMYSL. `{found}` nikoho nezajímá, stejně jako břicho. |
@@ -71,6 +71,7 @@ Chyby CLI nemají pozici, výpis je pak `chyba <KÓD>: <hláška>`.
 | `RETURN_VALUE_IN_PROCEDURE` | `VPAL hodnota` v proceduře | Tahle procedura nic nevrací. Neplácej si do prsou a nic nevpaluj. | Tahle procedura nic nevrací. Neplácej si do prsou a nic nevpaluj. |
 | `BREAK_OUTSIDE_LOOP` | `KASLU NA TO` mimo cyklus | `KASLU NA TO` mimo sérii? Ještě jsi ani nezačal a už na to kašleš. | `KASLU NA TO` mimo sérii? Ještě jsi ani nezačal a už na to kašleš. |
 | `CONTINUE_OUTSIDE_LOOP` | `JEDEM` mimo cyklus | `JEDEM` kam, vole? Žádná série neběží. | `JEDEM` kam, [_]? Žádná série neběží. |
+| `ZERO_STEP` | `SERIE … PO nula`, krok cyklu je nula | Krok nula? Takhle se série nikdy nedokončí. Přešlapuješ na místě jak kuře, vole. | Krok nula? Takhle se série nikdy nedokončí. Přešlapuješ na místě jak kuře, [_]. |
 | `DUPLICATE_CASE` | `COPAK` má dvakrát stejnou větev `DYZ` | `DYZ {value}` tam máš dvakrát. Spousta z vás jezdí pět sérií jak dementi, profíkovi stačí jedna. | `DYZ {value}` tam máš dvakrát. Spousta z vás jezdí pět sérií jak [_], profíkovi stačí jedna. |
 
 ## 4. Běhové chyby
