@@ -41,22 +41,26 @@ src/grznar/
   (`block` → `_block`). Staví AST a hlásí syntaktické chyby. Nekontroluje deklarace ani typy.
 - **`ast_nodes.py`** – uzly AST jako dataclassy, jeden na každé pravidlo gramatiky, které nese
   význam. Všechny dědí z `Node` s pozicí (`line`, `column`) prvního tokenu, binární a unární
-  operace mají pozici operátoru. `DataType` (`KILA`, `TAKJAK`). Jen data, žádná logika.
+  operace mají pozici operátoru. `DataType` (`KILA`, `TAKJAK`). Uzly výrazů dědí z `Expression`
+  a mají keyword-only pole `data_type` (viz Typy výrazů). Jen data, žádná logika.
 - **`symbol_table.py`** – `Symbol` (typ je `DataType` z `ast_nodes.py`) a `SymbolTable` se zásobníkem
   rozsahů (`enter_scope`, `exit_scope`, `add`, `find`). Sama AST neprochází.
-- **`semantics.py`** – prochází AST a kontroluje deklarace, rozsahy platnosti a typy. AST nemění
-  a negeneruje kód.
+- **`semantics.py`** – prochází AST a kontroluje deklarace, rozsahy platnosti a typy. Do uzlů
+  výrazů doplní `data_type`, jinak AST nemění a negeneruje kód.
 
 ### synthesis/
 
 - **`optimizer.py`** – AST → ekvivalentní AST: skládání konstant a odstranění mrtvých větví.
   Nesmí změnit chování programu a nehlásí sémantické chyby (ty už řešila `semantics.py`).
+  Nové uzly (složená konstanta) musí dostat `data_type` původního výrazu.
 - **`instructions.py`** – definice PL/0 instrukcí (`Op`, `OprCode`, `WriteMode`, `Instruction`) a jejich
   textová podoba pro `--vypis-instrukce`. `Instruction.line` nese řádek ve zdroji pro běhové chyby.
   Vstup a výstup jsou po celých číslech: `REA 0 0` načte číslo, `WRI 0 0` vypíše číslo,
   `WRI 0 1` vypíše znak (kódový bod). Je to odchylka od rozšířené PL/0, která pracuje po znacích.
-- **`generator.py`** – AST → seznam instrukcí: přidělování adres, generování skoků a jejich
-  zpětné doplňování. Předpokládá, že AST prošel sémantikou, sám nic nekontroluje.
+- **`generator.py`** – AST → seznam instrukcí: přidělování adres a úrovní (vlastní, tabulku symbolů
+  nepoužívá), generování skoků a jejich zpětné doplňování. U `ZARVI` podle `data_type` rozhodne,
+  jestli vypsat číslo, nebo `JO`/`NESMYSL`. Předpokládá, že AST prošel sémantikou, sám nic
+  nekontroluje.
 
 ### Ostatní
 
@@ -77,13 +81,21 @@ Tyto soubory sdílí víc modulů. Změna v nich se musí označit v PR (AGENTS.
 |---|---|---|
 | `tokens.py` | `lexer.py` | `parser.py` |
 | `ast_nodes.py` | `parser.py`, `optimizer.py` (vrací nový AST) | `semantics.py`, `optimizer.py`, `generator.py` |
-| `symbol_table.py` | `semantics.py` | `semantics.py`; `generator.py` zatím ne (viz níže) |
+| `symbol_table.py` | `semantics.py` | jen `semantics.py` |
 | `instructions.py` | `generator.py` | `interpreter.py`, `cli.py` (výpis) |
 
-Otevřené otázky:
+### Typy výrazů
 
-- `analyze()` zatím vrací `None`, takže se tabulka symbolů (včetně `Symbol.address`) ke generátoru
-  nedostane. Je potřeba rozhodnout, jestli ji bude vracet, nebo si generátor povede vlastní.
+Generátor potřebuje znát typ výrazu (např. `ZARVI(silnej)` vypíše `JO`/`NESMYSL`, ne `1`/`0`).
+Typy proto nese přímo AST:
+
+- Uzly výrazů (`Ternary`, `BinaryOperation`, `UnaryOperation`, `Call`, `Variable`, `Number`,
+  `Boolean`) dědí z `Expression` s polem `data_type: DataType | None = None`.
+- Parser nechá `None`, `semantics.py` vyplní typ u každého výrazu (včetně cílů přiřazení
+  a proměnné cyklu `SERIE`, což jsou taky `Variable`).
+- Generátor tabulku symbolů nepotřebuje: typy čte z AST a adresy a úrovně proměnných si
+  přiděluje sám. `analyze()` proto dál vrací `None`.
+- `String` typ nemá, smí být jen v `ZARVI` a generátor ho pozná podle třídy uzlu.
 
 ## Kam co patří (kuchařka)
 
@@ -139,8 +151,9 @@ Soubory v pořadí, v jakém je upravovat.
 - `tests/test_lexer.py`, `test_parser.py`, `test_interpreter.py` – jednotkové testy jednotlivých fází.
   Dokud fáze vyhazuje `NotImplementedError`, test se přeskočí (skip).
 - `tests/test_examples.py` – end-to-end test celé pipeline.
-- `tests/fixtures/ast_examples.py` – ručně postavený AST každého příkladu (`AST_EXAMPLES`).
-  `test_parser.py` porovná výstup parseru s ním a hlídá, že každý příklad svůj AST má.
+- `tests/fixtures/ast_examples.py` – ručně postavený AST každého příkladu (`AST_EXAMPLES`)
+  včetně `data_type`, tedy stav po sémantice. `test_parser.py` porovná s ním výstup parseru
+  po `analyze()` a hlídá, že každý příklad svůj AST má.
 - `tests/test_errors.py` – dosazování parametrů do hlášek.
 - `examples/` – ukázkové programy `<nazev>.grz` a jejich očekávaný výstup `<nazev>.out`.
 

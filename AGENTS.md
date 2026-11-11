@@ -82,13 +82,12 @@ v odpovědi. Build exe dělá jen na pokyn.
 ### 9. Git
 
 - Agent bez pokynu necommituje, nepushuje a nemění větve.
-- Větve se jmenují `<jmeno>/dev` (`jakub/dev`, `adam/dev`). Každý další souběžně
-  rozpracovaný úkol dostane další číslo: `<jmeno>/dev2`, `<jmeno>/dev3`…
 - Než agent založí nebo přepne větev, zeptá se, za koho pracuje (Jakub, nebo Adam),
   pokud to v konverzaci ještě nezaznělo.
-- `<jmeno>/dev` je dlouhodobá větev. Po mergi PR do `main` se nezakládá nová, ale do dev
+- Vlastní dev větev je dlouhodobá. Po mergi PR do `main` se nezakládá nová, ale do ní
   se mergne `origin/main` a pokračuje se na ní.
-- `<jmeno>/dev2`, `<jmeno>/dev3`… se zakládají vždy z `origin/main`, ne z jiné dev větve.
+- Větve pro další souběžně rozpracované úkoly se zakládají vždy z `origin/main`, ne z jiné
+  dev větve.
 - Commit message česky ve tvaru `<oblast>: <co se mění>`, např. `lexer: rozpoznávání čísel`,
   `parser: cyklus vod...do`. Oblast je modul nebo `docs`, `testy`, `ci`.
 - Do `main` se jde jen přes PR schválený druhým členem.
