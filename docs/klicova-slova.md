@@ -76,31 +76,25 @@ Funkce (`CVIK`) se definují jen na úrovni programu, vnořené funkce nejsou.
 | 1 999 | `tisic devet set devadesat devet` |
 | 25 000 | `dvacet pet tisic` |
 | -7 | `-sedm` (unární mínus, řeší parser) |
-| 3,14 | `tri CELA ctrnact` |
-| 2,5 | `dva CELA pet` |
-| 3,05 | `tri CELA nula pet` |
 
-Desetinná část za `CELA` má nejvýš dvě místa a čte se jako v řeči: `pet` je `,5`,
-`ctrnact` je `,14`, `nula pet` je `,05`.
+Desetinná čísla jazyk nemá.
 
 ## 3. Datové typy
 
 | Typ | Klíčové slovo | Literály | Výpis `ZARVI` |
 |---|---|---|---|
 | Celé číslo | `KILA` | `nula`, `ctyricet dva`, `-sedm` | `42` |
-| Desetinné číslo (pevná řádová čárka, 2 místa) | `GRAMAZ` | `tri CELA ctrnact` | `3,14`, vždy dvě místa |
 | Pravdivostní hodnota | `TAKJAK` | `JO`, `NESMYSL` | `JO` / `NESMYSL` |
-| Řetězec | `KECY` | `"ahoj"`, escape jen `\"` a `\\` | text bez uvozovek |
 
-- `KILA` se do `GRAMAZ` převede sám (`GRAMAZ g = pet TECKA`), opačně je to `TYPE_MISMATCH`.
-- `+` u dvou `KECY` je spojení řetězců. Jiné operace s `KECY` nejsou.
+- Mezi `KILA` a `TAKJAK` se nic nepřevádí, smíchání je `TYPE_MISMATCH`.
 - Podmínky (`PAKLIZE`, `DOKAVAD`, `AZ`, ternár) musí být `TAKJAK`.
+- **Řetězcový literál** `"ahoj"` (escape jen `\"` a `\\`) není datový typ. Smí být jen
+  jako argument `ZARVI`, nedá se uložit do proměnné ani s ním počítat.
 
 ```
 KILA objem = nula TECKA
 TAKJAK splneno = NESMYSL TECKA
-GRAMAZ davka = tri CELA pet TECKA
-KECY jmeno = "Franta" TECKA
+ZARVI("objem je", objem) TECKA
 ```
 
 ## 4. Deklarace
@@ -181,7 +175,7 @@ a krok `PO` je nenulová celočíselná konstanta (výchozí je `jedna`).
 |---|---|
 | Funkce s návratovou hodnotou | `CVIK KILA bench(KILA vaha) { VPAL vaha * dva TECKA }` |
 | Procedura bez návratové hodnoty | `CVIK rozcvicka() { … VPAL TECKA }` |
-| Parametry | jen hodnotou: `CVIK f(KILA x, GRAMAZ y)` |
+| Parametry | jen hodnotou: `CVIK f(KILA x, TAKJAK y)` |
 | Rekurze | `VPAL n * faktorial(n - jedna) TECKA` |
 | Volání | `rozcvicka() TECKA` / `x = bench(pet) TECKA` |
 
@@ -198,7 +192,7 @@ CVIK KILA faktorial(KILA n) {
 
 | Konstrukce | Zápis |
 |---|---|
-| Výpis | `ZARVI(x) TECKA` / `ZARVI("x je", x) TECKA` – hodnoty oddělené mezerou, na konci nový řádek |
+| Výpis | `ZARVI(x) TECKA` / `ZARVI("x je", x) TECKA` – hodnoty oddělené mezerou, na konci nový řádek; řetězcový literál je povolený jen tady |
 | Načtení | `SEZER(x) TECKA` – celé číslo do proměnné `KILA` |
 
 ## 11. Výplňová slova
@@ -227,11 +221,8 @@ Slovo, které lexer přeskakuje stejně jako mezery. Dá se kdekoli mezi tokeny 
 | `TECKA` | konec příkazu (místo středníku) | Grznár: „…a tečka“ |
 | `PR` | konstanta | posilovna: osobní rekord (PR) |
 | `KILA` | celé číslo | Grznár: „dám 50 kg míň“ |
-| `GRAMAZ` | desetinné číslo | posilovna |
 | `TAKJAK` | pravdivostní hodnota | hovorová čeština: „takjak“ = tak jako tak, buď, anebo |
-| `KECY` | řetězec | Grznár: „máte jenom kecy“ |
 | `JO` / `NESMYSL` | true / false | Grznár: „jo“, „to je prostě nesmysl“ |
-| `CELA` | desetinná čárka v číslovce | číslovky: „tři celá čtrnáct“ |
 | `PAKLIZE` | if, ternární operátor | Grznár: „pakliže to nechápete“ |
 | `JINAC` | else | plzeňské nářečí |
 | `COPAK` / `DYZ` / `VOSTATNI` | switch / case / default | plzeňské nářečí |
@@ -294,8 +285,8 @@ HOTOVO VOLE
 - **Velká písmena:** lexer rozlišuje velikost písmen: `a` je proměnná, `A` je AND, `cvik` je
   obyčejný identifikátor, `CVIK` je funkce. Identifikátor může mít velká písmena
   i číslice (`MAX`, `x2`), jen nesmí být klíčovým slovem.
-- **Číslovky:** lexer spojí po sobě jdoucí číselná slova (včetně `CELA`) do jednoho tokenu
-  `NUMBER` s vypočtenou hodnotou (`tri sta ctyricet dva` → `NUMBER(342)`). Neplatné složení
+- **Číslovky:** lexer spojí po sobě jdoucí číselná slova do jednoho tokenu
+  `NUMBER` s vypočtenou hodnotou v `Token.value` (`tri sta ctyricet dva` → `NUMBER(342)`). Neplatné složení
   (`dvacet dvacet`, `sto sto`, `dva tisic`) je `INVALID_NUMBER`, víc než 999 999 je
   `NUMBER_TOO_LARGE`.
 - **Rezervovaná slova:** všechna klíčová slova (každé slovo zvlášť, tedy i `NA`, `TO`,
@@ -304,9 +295,10 @@ HOTOVO VOLE
   písmeny, takže `na` nebo `to` malými jsou normální identifikátory.
 - **`TECKA` místo středníku:** lexer převede `TECKA` na token `STATEMENT_END`.
 - **Výplňová slova:** lexer `PROSTE` zahodí stejně jako mezery, parser ho nikdy nevidí.
-- **Víceslovná klíčová slova:** `JDEM NA TO KURVA`, `HOTOVO VOLE` a `KASLU NA TO` jsou
-  pro lexer samostatné tokeny po slovech, parser čeká jejich posloupnost. `JDEM` (začátek
-  programu) a `JEDEM` (continue) jsou dvě různá slova.
+- **Víceslovná klíčová slova:** `JDEM NA TO KURVA`, `HOTOVO VOLE` a `KASLU NA TO` spojí
+  lexer do jednoho tokenu (`PROGRAM_START`, `PROGRAM_END`, `BREAK`). Slova smí oddělovat
+  jen bílé znaky. Neúplná sekvence (`JDEM NA x`) nebo samotné `NA`, `TO`, `KURVA`, `VOLE`
+  je `UNEXPECTED_TOKEN`. `JDEM` (začátek programu) a `JEDEM` (continue) jsou dvě různá slova.
 - **Celá slova:** `NE` vs. `NESMYSL`, `DO` vs. `DOKAVAD`. Lexer porovnává celá slova,
   ne předpony.
 - **While vs. do-while vs. repeat-until:** `DOKAVAD` na začátku příkazu je while,

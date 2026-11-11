@@ -7,7 +7,10 @@
 (* ===================== Lexikální část ===================== *)
 (* Řeší lexer.py konečným automatem. Klíčová slova jsou velkými písmeny, číslovky
    malými, lexer rozlišuje velikost písmen. Mimo řetězce a komentáře je povolené jen
-   ASCII, znak s diakritikou je chyba UNKNOWN_CHARACTER. *)
+   ASCII, znak s diakritikou je chyba UNKNOWN_CHARACTER.
+   Víceslovná klíčová slova "JDEM NA TO KURVA", "HOTOVO VOLE" a "KASLU NA TO" jsou
+   pro parser jeden terminál (jeden token). Lexer je spojí ze slov oddělených bílými
+   znaky; neúplná sekvence je UNEXPECTED_TOKEN. *)
 
 (* Písmeno identifikátoru, jen ASCII. *)
 letter = "a" | "b" | "c" | "d" | "e" | "f" | "g" | "h" | "i" | "j" | "k" | "l" | "m"
@@ -50,18 +53,13 @@ thousands = "tisic"
           | ( "dva" | "tri" | "ctyri" ) , "tisice"
           | ( below_thousand - ( "jedna" | "jeden" | "jedno" | "dva" | "dve" | "tri" | "ctyri" ) ) , "tisic" ;
 
-(* Celé číslo 0 až 999 999; jiné pořadí slov je INVALID_NUMBER, víc NUMBER_TOO_LARGE. *)
-integer_number = "nula" | thousands , [ below_thousand ] | below_thousand ;
+(* Číselný literál typu KILA, celé číslo 0 až 999 999. Jiné pořadí slov je
+   INVALID_NUMBER, víc NUMBER_TOO_LARGE. Lexer z celé posloupnosti slov udělá jeden
+   token NUMBER s vypočtenou hodnotou. *)
+number = "nula" | thousands , [ below_thousand ] | below_thousand ;
 
-(* Desetinná část za CELA, nejvýš dvě místa a čte se jako v řeči:
-   pet = ,5   ctrnact = ,14   nula pet = ,05 *)
-fraction = "nula" , [ units ] | below_hundred ;
-
-(* Číselný literál. S CELA je typu GRAMAZ, bez něj KILA. Lexer z celé posloupnosti
-   slov udělá jeden token NUMBER s hodnotou. *)
-number = integer_number , [ "CELA" , fraction ] ;
-
-(* Řetězcový literál typu KECY. Uvnitř je dovolená diakritika, escape jen \" a \\. *)
+(* Řetězcový literál; smí být jen jako argument ZARVI, není to datový typ.
+   Uvnitř je dovolená diakritika, escape jen \" a \\. *)
 string = '"' , { string_char | '\"' | "\\" } , '"' ;
 
 (* Libovolný znak kromě uvozovky, zpětného lomítka a konce řádku. *)
@@ -79,20 +77,19 @@ filler = "PROSTE" ;
 
 (* Celý program. Položky jdou v libovolném pořadí, platí jen „deklarace před použitím“.
    Proměnné a konstanty deklarované tady jsou globální. *)
-program = "JDEM" , "NA" , "TO" , "KURVA" , { item } , "HOTOVO" , "VOLE" ;
+program = "JDEM NA TO KURVA" , { item } , "HOTOVO VOLE" ;
 
 (* Položka hlavního programu. CVIK smí být jen tady, vnořené funkce nejsou. *)
 item = constant_decl | variable_decl | function_decl | statement ;
 
-(* Datový typ: KILA celé číslo, GRAMAZ desetinné v pevné řádové čárce,
-   TAKJAK pravdivostní hodnota, KECY řetězec. *)
-type = "KILA" | "GRAMAZ" | "TAKJAK" | "KECY" ;
+(* Datový typ: KILA celé číslo, TAKJAK pravdivostní hodnota. *)
+type = "KILA" | "TAKJAK" ;
 
 (* Konstanta s hodnotou známou už při překladu. *)
 constant_decl = "PR" , type , identifier , "=" , constant_value , "TECKA" ;
 
 (* Hodnota konstanty je jen literál, takže ji parser zná hned. *)
-constant_value = [ "-" ] , number | "JO" | "NESMYSL" | string ;
+constant_value = [ "-" ] , number | "JO" | "NESMYSL" ;
 
 (* Deklarace jedné nebo více proměnných stejného typu, volitelně s inicializací. *)
 variable_decl = type , variable_init , { "," , variable_init } , "TECKA" ;
@@ -166,7 +163,7 @@ for_statement = "SERIE" , identifier , "=" , expression , "DO" , expression
 do_statement = "MAKEJ" , block , ( "DOKAVAD" | "AZ" ) , "(" , expression , ")" , "TECKA" ;
 
 (* Break: vyskočí z nejbližšího cyklu. *)
-break_statement = "KASLU" , "NA" , "TO" , "TECKA" ;
+break_statement = "KASLU NA TO" , "TECKA" ;
 
 (* Continue: skočí na další průchod nejbližšího cyklu. *)
 continue_statement = "JEDEM" , "TECKA" ;
@@ -175,7 +172,10 @@ continue_statement = "JEDEM" , "TECKA" ;
 return_statement = "VPAL" , [ expression ] , "TECKA" ;
 
 (* Výpis: hodnoty oddělené mezerou a na konci nový řádek. *)
-print_statement = "ZARVI" , "(" , expression , { "," , expression } , ")" , "TECKA" ;
+print_statement = "ZARVI" , "(" , print_item , { "," , print_item } , ")" , "TECKA" ;
+
+(* Položka výpisu; řetězcový literál je povolený jen tady. *)
+print_item = string | expression ;
 
 (* Načtení celého čísla ze vstupu do proměnné typu KILA. *)
 read_statement = "SEZER" , "(" , identifier , ")" , "TECKA" ;
@@ -205,7 +205,7 @@ not_expression = "NE" , not_expression | comparison ;
 (* Porovnání; nejde řetězit, a < b < c je chyba. *)
 comparison = additive , [ ( "==" | "!=" | "<" | "<=" | ">" | ">=" ) , additive ] ;
 
-(* Sčítání a odčítání; + spojuje i dva řetězce KECY. *)
+(* Sčítání a odčítání. *)
 additive = term , { ( "+" | "-" ) , term } ;
 
 (* Násobení, dělení (u KILA celočíselné, zaokrouhlené k nule) a zbytek po dělení. *)
@@ -215,7 +215,7 @@ term = unary , { ( "*" | "/" | "%" ) , unary } ;
 unary = "-" , unary | primary ;
 
 (* Nejjednodušší výraz: literál, volání, proměnná nebo výraz v závorce. *)
-primary = number | string | "JO" | "NESMYSL" | call | identifier | "(" , expression , ")" ;
+primary = number | "JO" | "NESMYSL" | call | identifier | "(" , expression , ")" ;
 
 (* Volání funkce s argumenty předávanými hodnotou. *)
 call = identifier , "(" , [ expression , { "," , expression } ] , ")" ;

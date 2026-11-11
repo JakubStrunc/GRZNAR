@@ -47,7 +47,6 @@ Chyby CLI nemají pozici, výpis je pak `chyba <KÓD>: <hláška>`.
 | `MISSING_TECKA` | příkaz bez `TECKA` | Chybí `TECKA`. Příkaz bez tečky je poloviční dřep a poloviční dřepy nejsou dřepy, vole. | Chybí `TECKA`. Příkaz bez tečky je poloviční dřep a poloviční dřepy nejsou dřepy, [_]. |
 | `MISSING_CLOSING_BRACE` | blok bez `}` | Chybí `}`. Blok jsi nedotáh jak svoje série. Z tohodle nic neroste. | Chybí `}`. Blok jsi nedotáh jak svoje série. Z tohodle nic neroste. |
 | `MISSING_CLOSING_PAREN` | výraz nebo volání bez `)` | Chybí `)`. Máš dvě ruce, dvě nohy a mozek. Občas ho použij. | Chybí `)`. Máš dvě ruce, dvě nohy a mozek. Občas ho použij. |
-| `MISSING_CLOSING_BRACKET` | indexace bez `]` | Chybí `]`. Přemejšlej, používej hlavu, kokote. | Chybí `]`. Přemejšlej, používej hlavu, [_]. |
 | `MISSING_MAIN` | program nemá `JDEM NA TO KURVA` | Kde je `JDEM NA TO KURVA`? Bez toho není program. Neexistuje, nejde to, v životě to bez toho neuděláš. Tečka. | Kde je `JDEM NA TO [_]`? Bez toho není program. Neexistuje, nejde to, v životě to bez toho neuděláš. Tečka. |
 | `MISSING_PROGRAM_END` | chybí `HOTOVO VOLE` | Chybí `HOTOVO VOLE`. Chtít nestačí, vole. Když už něco děláš, tak to dotáhni do konce. | Chybí `HOTOVO [_]`. Chtít nestačí, [_]. Když už něco děláš, tak to dotáhni do konce. |
 | `UNEXPECTED_END_OF_FILE` | soubor skončil uprostřed konstrukce | Soubor skončil dřív než tvoje série. Profíkovi stačí tři, ty nedáš ani jednu. | Soubor skončil dřív než tvoje série. Profíkovi stačí tři, ty nedáš ani jednu. |
@@ -73,17 +72,12 @@ Chyby CLI nemají pozici, výpis je pak `chyba <KÓD>: <hláška>`.
 | `BREAK_OUTSIDE_LOOP` | `KASLU NA TO` mimo cyklus | `KASLU NA TO` mimo sérii? Ještě jsi ani nezačal a už na to kašleš. | `KASLU NA TO` mimo sérii? Ještě jsi ani nezačal a už na to kašleš. |
 | `CONTINUE_OUTSIDE_LOOP` | `JEDEM` mimo cyklus | `JEDEM` kam, vole? Žádná série neběží. | `JEDEM` kam, [_]? Žádná série neběží. |
 | `DUPLICATE_CASE` | `COPAK` má dvakrát stejnou větev `DYZ` | `DYZ {value}` tam máš dvakrát. Spousta z vás jezdí pět sérií jak dementi, profíkovi stačí jedna. | `DYZ {value}` tam máš dvakrát. Spousta z vás jezdí pět sérií jak [_], profíkovi stačí jedna. |
-| `NOT_AN_ARRAY` | indexace proměnné, která není pole | `{name}` není stojan. Většina lidí na činky jenom kouká z dálky a ty je ani nenajdeš. | `{name}` není stojan. Většina lidí na činky jenom kouká z dálky a ty je ani nenajdeš. |
-| `ARRAY_SIZE_NOT_CONSTANT` | velikost pole není konstanta | Velikost stojanu musí bejt pevná. Žádný kecy, žádný kouzla. | Velikost stojanu musí bejt pevná. Žádný kecy, žádný kouzla. |
-| `NOT_A_STRUCT` | `.člen` u proměnné, která není `TRENINKOVY PLAN` | `{name}` není tréninkovej plán, nemá žádný cviky. Melete hovna, pánové. | `{name}` není tréninkovej plán, nemá žádný cviky. Melete [_], pánové. |
-| `UNKNOWN_FIELD` | neexistující člen struktury | Tréninkovej plán `{struct}` žádnej `{field}` nemá. Na tenhle plán nemáš. | Tréninkovej plán `{struct}` žádnej `{field}` nemá. Na tenhle plán nemáš. |
 
 ## 4. Běhové chyby
 
 | Kód | Kdy nastane | Sprostá | Slušná |
 |---|---|---|---|
 | `DIVISION_BY_ZERO` | dělení nebo modulo nulou | Dělit nulou? Nebuďte nuly a začněte dřepovat. | Dělit nulou? Nebuďte nuly a začněte dřepovat. |
-| `ARRAY_INDEX_OUT_OF_BOUNDS` | index mimo rozsah pole | Sáhls po čince `{index}` a stojan jich má jen `{size}`. Gravitace je hnusná, vole. | Sáhls po čince `{index}` a stojan jich má jen `{size}`. Gravitace je hnusná, [_]. |
 | `STACK_OVERFLOW` | přetečení zásobníku | Přetížils to. Lepší je žít rok jako tygr než deset let jako krysa, ale tohle je moc i na tygra. | Přetížils to. Lepší je žít rok jako tygr než deset let jako krysa, ale tohle je moc i na tygra. |
 | `INVALID_INPUT` | `SEZER` dostal nečíselný vstup | Tohle není číslo, tohle je výmluva. Chtít nestačí. | Tohle není číslo, tohle je výmluva. Chtít nestačí. |
 | `INTEGER_OVERFLOW` | výsledek přesáhl rozsah celého čísla | Přeložils to. Tolik se na tyč nevejde ani profíkovi. | Přeložils to. Tolik se na tyč nevejde ani profíkovi. |
