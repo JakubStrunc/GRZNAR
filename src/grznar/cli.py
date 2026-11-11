@@ -67,7 +67,7 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"{index:4} {instruction}")
         Interpreter(instructions).run()
     except GrznarError as error:
-        text = message(error.code, args.polite)
+        text = message(error.code, args.polite, error.params)
         print(f"{args.source}:{error.line}:{error.column}: {text}", file=sys.stderr)
         return 1
     return 0
