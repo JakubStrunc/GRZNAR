@@ -1,20 +1,36 @@
+from copy import deepcopy
+from dataclasses import fields
 from pathlib import Path
 
 import pytest
 
 from fixtures.ast_examples import AST_EXAMPLES
 from grznar.analysis.ast_nodes import (
+    Assignment,
     BinaryOperation,
     Block,
     Boolean,
+    BreakStatement,
     Call,
+    CallStatement,
     ConstantDeclaration,
+    ContinueStatement,
     DataType,
+    DoStatement,
+    Expression,
+    ForStatement,
     FunctionDeclaration,
     Node,
     Number,
+    ParallelAssignment,
     Parameter,
+    PrintStatement,
     Program,
+    ReadStatement,
+    ReturnStatement,
+    String,
+    SwitchCase,
+    SwitchStatement,
     Ternary,
     UnaryOperation,
     Variable,
@@ -232,7 +248,136 @@ def test_nonsense_input_raises_grznar_error() -> None:
     assert info.value.code == "MISSING_MAIN"
 
 
+# --- statements ---
+
+
+def test_assignment_and_call_differ_by_second_token() -> None:
+    program = parse("a = b = c TECKA\nf(a) TECKA")
+    assert program.items == [
+        Assignment(
+            [Variable("a", line=2, column=1), Variable("b", line=2, column=5)],
+            Variable("c", line=2, column=9),
+            line=2,
+            column=1,
+        ),
+        CallStatement(
+            Call("f", [Variable("a", line=3, column=3)], line=3, column=1), line=3, column=1
+        ),
+    ]
+
+
+def test_assignment_of_comparison_is_not_another_target() -> None:
+    statement = parse("a = b == c TECKA").items[0]
+    assert isinstance(statement, Assignment)
+    assert show(statement.expression) == "(== b c)"
+
+
+def test_parallel_assignment() -> None:
+    assert parse("{a, b} = {b, a + jedna} TECKA").items == [
+        ParallelAssignment(
+            [Variable("a", line=2, column=2), Variable("b", line=2, column=5)],
+            [
+                Variable("b", line=2, column=11),
+                BinaryOperation(
+                    "+",
+                    Variable("a", line=2, column=14),
+                    Number(1, line=2, column=18),
+                    line=2,
+                    column=16,
+                ),
+            ],
+            line=2,
+            column=1,
+        )
+    ]
+
+
+def test_short_statements() -> None:
+    program = parse(
+        "SEZER(a) TECKA\nJEDEM TECKA\nKASLU NA TO TECKA\nVPAL TECKA\nVPAL a TECKA"
+    )
+    assert program.items == [
+        ReadStatement(Variable("a", line=2, column=7), line=2, column=1),
+        ContinueStatement(line=3, column=1),
+        BreakStatement(line=4, column=1),
+        ReturnStatement(None, line=5, column=1),
+        ReturnStatement(Variable("a", line=6, column=6), line=6, column=1),
+    ]
+
+
+def test_print_with_string_and_expression() -> None:
+    assert parse('ZARVI("x =", a) TECKA').items == [
+        PrintStatement(
+            [String("x =", line=2, column=7), Variable("a", line=2, column=14)], line=2, column=1
+        )
+    ]
+
+
+def test_do_until() -> None:
+    assert parse("MAKEJ { } AZ (a) TECKA").items == [
+        DoStatement(
+            Block([], line=2, column=7), Variable("a", line=2, column=15), True, line=2, column=1
+        )
+    ]
+
+
+def test_for_with_negative_step_and_without_step() -> None:
+    program = parse("SERIE i = a DO b PO -dva { }\nSERIE i = a DO b { }")
+    assert [item.step for item in program.items if isinstance(item, ForStatement)] == [-2, 1]
+
+
+def test_switch_labels() -> None:
+    switch = parse("COPAK (a) { DYZ -jedna: DYZ MAX: VOSTATNI: }").items[0]
+    assert switch == SwitchStatement(
+        Variable("a", line=2, column=8),
+        [
+            SwitchCase(Number(-1, line=2, column=17), [], line=2, column=13),
+            SwitchCase(Variable("MAX", line=2, column=29), [], line=2, column=25),
+        ],
+        [],
+        line=2,
+        column=1,
+    )
+
+
+@pytest.mark.parametrize(
+    ("body", "code", "line", "column"),
+    [
+        ("jedna = a TECKA", "INVALID_ASSIGNMENT_TARGET", 2, 1),
+        ("COPAK (a) { VOSTATNI: VOSTATNI: }", "DUPLICATE_DEFAULT", 2, 23),
+        ("PAKLIZE (a) { ZARVI(a) TECKA", "MISSING_CLOSING_BRACE", 3, 1),
+        ("ZARVI(a TECKA", "MISSING_CLOSING_PAREN", 2, 9),
+        ("f(a)", "MISSING_TECKA", 3, 1),
+        ("MAKEJ { } TECKA", "UNEXPECTED_TOKEN", 2, 11),
+    ],
+)
+def test_statement_errors(body: str, code: str, line: int, column: int) -> None:
+    error = syntax_error(f"JDEM NA TO\n{body}\nHOTOVO VOLE")
+    assert (error.code, error.line, error.column) == (code, line, column)
+
+
 # --- examples ---
+
+
+def without_types(node: Node) -> Node:
+    """copy of a fixture with data_type cleared, as the parser leaves it"""
+    copy = deepcopy(node)
+    stack: list[object] = [copy]
+    while stack:
+        value = stack.pop()
+        if isinstance(value, list):
+            stack.extend(value)
+        elif isinstance(value, Node):
+            if isinstance(value, Expression):
+                value.data_type = None
+            stack.extend(getattr(value, field.name) for field in fields(value))
+    return copy
+
+
+@pytest.mark.parametrize("name", sorted(AST_EXAMPLES))
+def test_example_parses_to_fixture(name: str) -> None:
+    source = (EXAMPLES / f"{name}.grz").read_text(encoding="utf-8")
+    assert Parser(tokenize(source)).parse() == without_types(AST_EXAMPLES[name])
 
 
 def test_every_example_has_an_ast_fixture() -> None:
