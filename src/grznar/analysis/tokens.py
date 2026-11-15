@@ -6,8 +6,11 @@ Consumed by: analysis/parser.py.
 Responsible for:
     - the TokenType enum (identifiers, literals, keywords, operators, delimiters, EOF)
     - the Token data class with its position (line and column from 1) and literal value
+    - tables of keywords and operators (source word -> TokenType) used by the lexer,
+      and TOKEN_WORDS (TokenType -> source word) for parser error messages
 Not responsible for:
     - recognizing tokens in the source text (lexer.py)
+    - number words and character sets (lexer_words.py)
     - any logic, it holds data only
 """
 
@@ -105,3 +108,81 @@ class Token:
     line: int
     column: int
     value: int | str | None = None
+
+
+# single-word keywords
+KEYWORDS: dict[str, TokenType] = {
+    "TECKA": TokenType.STATEMENT_END,
+    "PR": TokenType.CONSTANT,
+    "KILA": TokenType.INT_TYPE,
+    "TAKJAK": TokenType.BOOL_TYPE,
+    "CVIK": TokenType.FUNCTION,
+    "JO": TokenType.TRUE,
+    "NESMYSL": TokenType.FALSE,
+    "PAKLIZE": TokenType.IF,
+    "JINAC": TokenType.ELSE,
+    "COPAK": TokenType.SWITCH,
+    "DYZ": TokenType.CASE,
+    "VOSTATNI": TokenType.DEFAULT,
+    "DOKAVAD": TokenType.WHILE,
+    "SERIE": TokenType.FOR,
+    "DO": TokenType.FOR_TO,
+    "PO": TokenType.FOR_STEP,
+    "MAKEJ": TokenType.LOOP_DO,
+    "AZ": TokenType.LOOP_UNTIL,
+    "JEDEM": TokenType.CONTINUE,
+    "VPAL": TokenType.RETURN,
+    "ZARVI": TokenType.PRINT,
+    "SEZER": TokenType.READ,
+    "A": TokenType.AND,
+    "NEBO": TokenType.OR,
+    "NE": TokenType.NOT,
+}
+
+# multi-word keywords (first word -> the remaining words, token type)
+MULTI_WORD_KEYWORDS: dict[str, tuple[tuple[str, ...], TokenType]] = {
+    "JDEM": (("NA", "TO"), TokenType.PROGRAM_START),
+    "HOTOVO": (("VOLE",), TokenType.PROGRAM_END),
+    "KASLU": (("NA", "TO"), TokenType.BREAK),
+}
+
+TWO_CHAR_OPERATORS: dict[str, TokenType] = {
+    "==": TokenType.EQUAL,
+    "!=": TokenType.NOT_EQUAL,
+    "<=": TokenType.LESS_EQUAL,
+    ">=": TokenType.GREATER_EQUAL,
+}
+
+ONE_CHAR_OPERATORS: dict[str, TokenType] = {
+    "+": TokenType.PLUS,
+    "-": TokenType.MINUS,
+    "*": TokenType.STAR,
+    "/": TokenType.SLASH,
+    "%": TokenType.PERCENT,
+    "=": TokenType.ASSIGN,
+    "<": TokenType.LESS,
+    ">": TokenType.GREATER,
+    "(": TokenType.LEFT_PAREN,
+    ")": TokenType.RIGHT_PAREN,
+    "{": TokenType.LEFT_BRACE,
+    "}": TokenType.RIGHT_BRACE,
+    ",": TokenType.COMMA,
+    ":": TokenType.COLON,
+}
+
+# source word of each token type, used in parser error messages
+TOKEN_WORDS: dict[TokenType, str] = (
+    {token_type: word for word, token_type in KEYWORDS.items()}
+    | {
+        token_type: " ".join((first, *rest))
+        for first, (rest, token_type) in MULTI_WORD_KEYWORDS.items()
+    }
+    | {token_type: text for text, token_type in TWO_CHAR_OPERATORS.items()}
+    | {token_type: text for text, token_type in ONE_CHAR_OPERATORS.items()}
+    | {
+        TokenType.IDENTIFIER: "identifikátor",
+        TokenType.NUMBER: "číslo",
+        TokenType.STRING: "řetězec",
+        TokenType.EOF: "konec souboru",
+    }
+)
