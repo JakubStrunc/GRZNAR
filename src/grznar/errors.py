@@ -100,6 +100,13 @@ MESSAGES_RUDE: dict[str, str] = {
         "`DYZ {value}` tam máš dvakrát. Spousta z vás jezdí pět sérií jak dementi, profíkovi "
         "stačí jedna."
     ),
+    "NOT_A_VARIABLE": "`{name}` je cvik, ne proměnná. Cvik se cvičí, do něj se nic neukládá.",
+    "PARALLEL_COUNT_MISMATCH": (
+        "Vlevo máš `{expected}` a vpravo `{found}`. Činka musí bejt vyvážená, jinak spadne."
+    ),
+    "CASE_LABEL_NOT_CONSTANT": (
+        "`DYZ {name}`? Návěští je číslo nebo PR, ne něco, co se mění každou sérii."
+    ),
     "DIVISION_BY_ZERO": "Dělit nulou? Nebuďte nuly a začněte dřepovat.",
     "STACK_OVERFLOW": (
         "Přetížils to. Lepší je žít rok jako tygr než deset let jako krysa, ale tohle je moc "
@@ -179,6 +186,13 @@ MESSAGES_POLITE: dict[str, str] = {
     "DUPLICATE_CASE": (
         "`DYZ {value}` tam máš dvakrát. Spousta z vás jezdí pět sérií jak [_], profíkovi stačí "
         "jedna."
+    ),
+    "NOT_A_VARIABLE": "`{name}` je cvik, ne proměnná. Cvik se cvičí, do něj se nic neukládá.",
+    "PARALLEL_COUNT_MISMATCH": (
+        "Vlevo máš `{expected}` a vpravo `{found}`. Činka musí bejt vyvážená, jinak spadne."
+    ),
+    "CASE_LABEL_NOT_CONSTANT": (
+        "`DYZ {name}`? Návěští je číslo nebo PR, ne něco, co se mění každou sérii."
     ),
     "DIVISION_BY_ZERO": "Dělit nulou? Nebuďte nuly a začněte dřepovat.",
     "STACK_OVERFLOW": (
