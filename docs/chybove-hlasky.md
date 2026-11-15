@@ -72,6 +72,9 @@ Chyby CLI nemají pozici, výpis je pak `chyba <KÓD>: <hláška>`.
 | `BREAK_OUTSIDE_LOOP` | `KASLU NA TO` mimo cyklus | `KASLU NA TO` mimo sérii? Ještě jsi ani nezačal a už na to kašleš. | `KASLU NA TO` mimo sérii? Ještě jsi ani nezačal a už na to kašleš. |
 | `CONTINUE_OUTSIDE_LOOP` | `JEDEM` mimo cyklus | `JEDEM` kam, vole? Žádná série neběží. | `JEDEM` kam, [_]? Žádná série neběží. |
 | `ZERO_STEP` | `SERIE … PO nula`, krok cyklu je nula | Krok nula? Takhle se série nikdy nedokončí. Přešlapuješ na místě jak kuře, vole. | Krok nula? Takhle se série nikdy nedokončí. Přešlapuješ na místě jak kuře, [_]. |
+| `NOT_A_VARIABLE` | jméno funkce použité jako proměnná (`x = f TECKA`, `f = jedna TECKA`) | `{name}` je cvik, ne proměnná. Cvik se cvičí, do něj se nic neukládá. | `{name}` je cvik, ne proměnná. Cvik se cvičí, do něj se nic neukládá. |
+| `PARALLEL_COUNT_MISMATCH` | paralelní přiřazení má vlevo jiný počet proměnných než vpravo výrazů | Vlevo máš `{expected}` a vpravo `{found}`. Činka musí bejt vyvážená, jinak spadne. | Vlevo máš `{expected}` a vpravo `{found}`. Činka musí bejt vyvážená, jinak spadne. |
+| `CASE_LABEL_NOT_CONSTANT` | návěští `DYZ` je proměnná, ne konstanta `PR KILA` | `DYZ {name}`? Návěští je číslo nebo PR, ne něco, co se mění každou sérii. | `DYZ {name}`? Návěští je číslo nebo PR, ne něco, co se mění každou sérii. |
 | `DUPLICATE_CASE` | `COPAK` má dvakrát stejnou větev `DYZ` | `DYZ {value}` tam máš dvakrát. Spousta z vás jezdí pět sérií jak dementi, profíkovi stačí jedna. | `DYZ {value}` tam máš dvakrát. Spousta z vás jezdí pět sérií jak [_], profíkovi stačí jedna. |
 
 ## 4. Běhové chyby
