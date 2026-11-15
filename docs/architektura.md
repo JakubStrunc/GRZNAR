@@ -34,7 +34,7 @@ src/grznar/
 
 - **`tokens.py`** – definice `TokenType` a `Token` (typ, text, řádek, sloupec, `value`). `value` je
   vypočtená hodnota čísla (`int`) nebo obsah řetězce (`str`). Víceslovná klíčová slova
-  (`JDEM NA TO KURVA`, `HOTOVO VOLE`, `KASLU NA TO`) jsou jeden token. Jen data, žádná logika.
+  (`JDEM NA TO`, `HOTOVO VOLE`, `KASLU NA TO`) jsou jeden token. Jen data, žádná logika.
 - **`lexer.py`** – převádí text na seznam tokenů zakončený `EOF`, přeskakuje bílé znaky a komentáře
   a hlídá pozici. Neřeší, jestli tokeny dávají syntakticky smysl.
 - **`parser.py`** – ručně psaný rekurzivní sestup, jedna metoda na jedno pravidlo gramatiky

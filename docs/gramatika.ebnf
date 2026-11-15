@@ -8,7 +8,7 @@
 (* Řeší lexer.py konečným automatem. Klíčová slova jsou velkými písmeny, číslovky
    malými, lexer rozlišuje velikost písmen. Mimo řetězce a komentáře je povolené jen
    ASCII, znak s diakritikou je chyba UNKNOWN_CHARACTER.
-   Víceslovná klíčová slova "JDEM NA TO KURVA", "HOTOVO VOLE" a "KASLU NA TO" jsou
+   Víceslovná klíčová slova "JDEM NA TO", "HOTOVO VOLE" a "KASLU NA TO" jsou
    pro parser jeden terminál (jeden token). Lexer je spojí ze slov oddělených bílými
    znaky; neúplná sekvence je UNEXPECTED_TOKEN. *)
 
@@ -77,7 +77,7 @@ filler = "PROSTE" ;
 
 (* Celý program. Položky jdou v libovolném pořadí, platí jen „deklarace před použitím“.
    Proměnné a konstanty deklarované tady jsou globální. *)
-program = "JDEM NA TO KURVA" , { item } , "HOTOVO VOLE" ;
+program = "JDEM NA TO" , { item } , "HOTOVO VOLE" ;
 
 (* Položka hlavního programu. CVIK smí být jen tady, vnořené funkce nejsou. *)
 item = constant_decl | variable_decl | function_decl | statement ;

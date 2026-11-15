@@ -52,7 +52,7 @@ MESSAGES_RUDE: dict[str, str] = {
     "MISSING_CLOSING_BRACE": "Chybí `}`. Blok jsi nedotáh jak svoje série. Z tohodle nic neroste.",
     "MISSING_CLOSING_PAREN": "Chybí `)`. Máš dvě ruce, dvě nohy a mozek. Občas ho použij.",
     "MISSING_MAIN": (
-        "Kde je `JDEM NA TO KURVA`? Bez toho není program. Neexistuje, nejde to, v životě to bez "
+        "Kde je `JDEM NA TO`? Bez toho není program. Neexistuje, nejde to, v životě to bez "
         "toho neuděláš. Tečka."
     ),
     "MISSING_PROGRAM_END": (
@@ -132,7 +132,7 @@ MESSAGES_POLITE: dict[str, str] = {
     "MISSING_CLOSING_BRACE": "Chybí `}`. Blok jsi nedotáh jak svoje série. Z tohodle nic neroste.",
     "MISSING_CLOSING_PAREN": "Chybí `)`. Máš dvě ruce, dvě nohy a mozek. Občas ho použij.",
     "MISSING_MAIN": (
-        "Kde je `JDEM NA TO [_]`? Bez toho není program. Neexistuje, nejde to, v životě to bez "
+        "Kde je `JDEM NA TO`? Bez toho není program. Neexistuje, nejde to, v životě to bez "
         "toho neuděláš. Tečka."
     ),
     "MISSING_PROGRAM_END": (
