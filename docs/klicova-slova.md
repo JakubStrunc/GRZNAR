@@ -15,7 +15,7 @@ v přehledu na konci).
 
 | Konstrukce | Zápis |
 |---|---|
-| Program | `JDEM NA TO KURVA … HOTOVO VOLE` |
+| Program | `JDEM NA TO … HOTOVO VOLE` |
 | Položky programu | konstanty, proměnné, funkce a příkazy v libovolném pořadí, deklarace před použitím |
 | Globální proměnné | všechno deklarované přímo v programu (mimo `CVIK`) |
 | Blok | `{ … }` u funkce, podmínky a cyklu, vlastní rozsah platnosti proměnných |
@@ -216,7 +216,7 @@ Slovo, které lexer přeskakuje stejně jako mezery. Dá se kdekoli mezi tokeny 
 
 | Klíčové slovo | Význam | Původ |
 |---|---|---|
-| `JDEM NA TO KURVA` | začátek programu | Grznár: „tak jdem na to“ |
+| `JDEM NA TO` | začátek programu | Grznár: „tak jdem na to“ |
 | `HOTOVO VOLE` | konec programu | Grznár: „vole“ v každé větě |
 | `TECKA` | konec příkazu (místo středníku) | Grznár: „…a tečka“ |
 | `PR` | konstanta | posilovna: osobní rekord (PR) |
@@ -247,7 +247,7 @@ Operátory a oddělovače: `=` `==` `!=` `<` `<=` `>` `>=` `+` `-` `*` `/` `%` `
 
 ```
 // Výpočet tréninkového objemu
-JDEM NA TO KURVA
+JDEM NA TO
 
 PR KILA POCET_SERII = pet TECKA
 KILA objem = nula TECKA
@@ -290,14 +290,14 @@ HOTOVO VOLE
   (`dvacet dvacet`, `sto sto`, `dva tisic`) je `INVALID_NUMBER`, víc než 999 999 je
   `NUMBER_TOO_LARGE`.
 - **Rezervovaná slova:** všechna klíčová slova (každé slovo zvlášť, tedy i `NA`, `TO`,
-  `KURVA`, `HOTOVO`, `VOLE`) a všechny číslovky včetně `ste`, `sta`, `set`, `tisice`.
+  `HOTOVO`, `VOLE`) a všechny číslovky včetně `ste`, `sta`, `set`, `tisice`.
   Proměnná se nemůže jmenovat `pet` ani `sto`. Klíčová slova jsou rezervovaná jen velkými
   písmeny, takže `na` nebo `to` malými jsou normální identifikátory.
 - **`TECKA` místo středníku:** lexer převede `TECKA` na token `STATEMENT_END`.
 - **Výplňová slova:** lexer `PROSTE` zahodí stejně jako mezery, parser ho nikdy nevidí.
-- **Víceslovná klíčová slova:** `JDEM NA TO KURVA`, `HOTOVO VOLE` a `KASLU NA TO` spojí
+- **Víceslovná klíčová slova:** `JDEM NA TO`, `HOTOVO VOLE` a `KASLU NA TO` spojí
   lexer do jednoho tokenu (`PROGRAM_START`, `PROGRAM_END`, `BREAK`). Slova smí oddělovat
-  jen bílé znaky. Neúplná sekvence (`JDEM NA x`) nebo samotné `NA`, `TO`, `KURVA`, `VOLE`
+  jen bílé znaky. Neúplná sekvence (`JDEM NA x`) nebo samotné `NA`, `TO`, `VOLE`
   je `UNEXPECTED_TOKEN`. `JDEM` (začátek programu) a `JEDEM` (continue) jsou dvě různá slova.
 - **Celá slova:** `NE` vs. `NESMYSL`, `DO` vs. `DOKAVAD`. Lexer porovnává celá slova,
   ne předpony.

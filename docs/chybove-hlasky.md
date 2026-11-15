@@ -47,7 +47,7 @@ Chyby CLI nemají pozici, výpis je pak `chyba <KÓD>: <hláška>`.
 | `MISSING_TECKA` | příkaz bez `TECKA` | Chybí `TECKA`. Příkaz bez tečky je poloviční dřep a poloviční dřepy nejsou dřepy, vole. | Chybí `TECKA`. Příkaz bez tečky je poloviční dřep a poloviční dřepy nejsou dřepy, [_]. |
 | `MISSING_CLOSING_BRACE` | blok bez `}` | Chybí `}`. Blok jsi nedotáh jak svoje série. Z tohodle nic neroste. | Chybí `}`. Blok jsi nedotáh jak svoje série. Z tohodle nic neroste. |
 | `MISSING_CLOSING_PAREN` | výraz nebo volání bez `)` | Chybí `)`. Máš dvě ruce, dvě nohy a mozek. Občas ho použij. | Chybí `)`. Máš dvě ruce, dvě nohy a mozek. Občas ho použij. |
-| `MISSING_MAIN` | program nemá `JDEM NA TO KURVA` | Kde je `JDEM NA TO KURVA`? Bez toho není program. Neexistuje, nejde to, v životě to bez toho neuděláš. Tečka. | Kde je `JDEM NA TO [_]`? Bez toho není program. Neexistuje, nejde to, v životě to bez toho neuděláš. Tečka. |
+| `MISSING_MAIN` | program nemá `JDEM NA TO` | Kde je `JDEM NA TO`? Bez toho není program. Neexistuje, nejde to, v životě to bez toho neuděláš. Tečka. | Kde je `JDEM NA TO`? Bez toho není program. Neexistuje, nejde to, v životě to bez toho neuděláš. Tečka. |
 | `MISSING_PROGRAM_END` | chybí `HOTOVO VOLE` | Chybí `HOTOVO VOLE`. Chtít nestačí, vole. Když už něco děláš, tak to dotáhni do konce. | Chybí `HOTOVO [_]`. Chtít nestačí, [_]. Když už něco děláš, tak to dotáhni do konce. |
 | `UNEXPECTED_END_OF_FILE` | soubor skončil uprostřed konstrukce | Soubor skončil dřív než tvoje série. Profíkovi stačí tři, ty nedáš ani jednu. | Soubor skončil dřív než tvoje série. Profíkovi stačí tři, ty nedáš ani jednu. |
 | `CODE_AFTER_END` | kód za `HOTOVO VOLE` | Po `HOTOVO VOLE` už nic. Jdi domů. Tečka. | Po `HOTOVO [_]` už nic. Jdi domů. Tečka. |
