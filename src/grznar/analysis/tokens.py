@@ -18,7 +18,7 @@ from enum import Enum, auto
 class TokenType(Enum):
     """Kind of token. Keywords follow docs/klicova-slova.md, the comment shows the source word.
 
-    Multi-word keywords (JDEM NA TO KURVA, HOTOVO VOLE, KASLU NA TO) are a single token.
+    Multi-word keywords (JDEM NA TO, HOTOVO VOLE, KASLU NA TO) are a single token.
     The filler word PROSTE and comments never become tokens.
     """
 
@@ -28,7 +28,7 @@ class TokenType(Enum):
     STRING = auto()  # "..." only as a ZARVI argument, content in Token.value (str)
 
     # program structure
-    PROGRAM_START = auto()  # JDEM NA TO KURVA
+    PROGRAM_START = auto()  # JDEM NA TO
     PROGRAM_END = auto()  # HOTOVO VOLE
     STATEMENT_END = auto()  # TECKA
 
