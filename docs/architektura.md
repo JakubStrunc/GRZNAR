@@ -97,6 +97,25 @@ Typy proto nese přímo AST:
   přiděluje sám. `analyze()` proto dál vrací `None`.
 - `String` typ nemá, smí být jen v `ZARVI` a generátor ho pozná podle třídy uzlu.
 
+### Paměť a volání
+
+Dohoda mezi `generator.py` a `interpreter.py`, kterou samotné `instructions.py` nevynutí.
+
+- Zásobník má `STACK_SIZE` buněk od indexu 0, registr `t` ukazuje na první volnou buňku.
+- Aktivační záznam začíná na bázi `b` třemi buňkami: statický řetězec (záznam bloku, kde je
+  funkce deklarovaná), dynamický řetězec (záznam volajícího) a návratová adresa. Lokální
+  proměnné jsou od adresy 3.
+- Hlavní blok má záznam na adrese 0 a jeho `RET` skočí na adresu 0, čímž program skončí.
+- `CVIK` jde deklarovat jen přímo v programu, takže úroveň v `LOD`/`STO`/`CAL` je jen 0
+  (vlastní záznam), nebo 1 (z funkce na globální proměnnou nebo volání jiné funkce).
+- Volání `f(a1, …, an)`:
+  1. u funkce s návratovou hodnotou volající rezervuje buňku na výsledek (`INT 0 1`),
+  2. uloží argumenty `a1 … an` na zásobník a provede `CAL`,
+  3. ve volané funkci je `an` na adrese `-1`, `a1` na `-n` a buňka na výsledek na `-(n+1)`;
+     `VPAL x` uloží hodnotu přes `STO 0 -(n+1)` a provede `RET`,
+  4. po návratu volající odstraní argumenty (`INT 0 -n`) a výsledek zůstane na vrcholu.
+- `KILA` je 32bitové celé číslo se znaménkem, přetečení hlásí interpret (`INTEGER_OVERFLOW`).
+
 ## Kam co patří (kuchařka)
 
 Soubory v pořadí, v jakém je upravovat.

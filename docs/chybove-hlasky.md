@@ -83,8 +83,8 @@ Chyby CLI nemají pozici, výpis je pak `chyba <KÓD>: <hláška>`.
 |---|---|---|---|
 | `DIVISION_BY_ZERO` | dělení nebo modulo nulou | Dělit nulou? Nebuďte nuly a začněte dřepovat. | Dělit nulou? Nebuďte nuly a začněte dřepovat. |
 | `STACK_OVERFLOW` | přetečení zásobníku | Přetížils to. Lepší je žít rok jako tygr než deset let jako krysa, ale tohle je moc i na tygra. | Přetížils to. Lepší je žít rok jako tygr než deset let jako krysa, ale tohle je moc i na tygra. |
-| `INVALID_INPUT` | `SEZER` dostal nečíselný vstup | Tohle není číslo, tohle je výmluva. Chtít nestačí. | Tohle není číslo, tohle je výmluva. Chtít nestačí. |
-| `INTEGER_OVERFLOW` | výsledek přesáhl rozsah celého čísla | Přeložils to. Tolik se na tyč nevejde ani profíkovi. | Přeložils to. Tolik se na tyč nevejde ani profíkovi. |
+| `INVALID_INPUT` | řádek vstupu pro `SEZER` neobsahuje jedno celé číslo (i prázdný vstup) | Tohle není číslo, tohle je výmluva. Chtít nestačí. | Tohle není číslo, tohle je výmluva. Chtít nestačí. |
+| `INTEGER_OVERFLOW` | výsledek výpočtu nebo číslo ze `SEZER` je mimo rozsah `KILA` (32 bitů se znaménkem) | Přeložils to. Tolik se na tyč nevejde ani profíkovi. | Přeložils to. Tolik se na tyč nevejde ani profíkovi. |
 
 ## 5. Chyby CLI
 

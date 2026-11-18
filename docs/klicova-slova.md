@@ -86,6 +86,8 @@ Desetinná čísla jazyk nemá.
 | Celé číslo | `KILA` | `nula`, `ctyricet dva`, `-sedm` | `42` |
 | Pravdivostní hodnota | `TAKJAK` | `JO`, `NESMYSL` | `JO` / `NESMYSL` |
 
+- `KILA` je 32bitové celé číslo se znaménkem, rozsah −2 147 483 648 až 2 147 483 647.
+  Výsledek výpočtu nebo načtené číslo mimo rozsah je běhová chyba `INTEGER_OVERFLOW`.
 - Mezi `KILA` a `TAKJAK` se nic nepřevádí, smíchání je `TYPE_MISMATCH`.
 - Podmínky (`PAKLIZE`, `DOKAVAD`, `AZ`, ternár) musí být `TAKJAK`.
 - **Řetězcový literál** `"ahoj"` (escape jen `\"` a `\\`) není datový typ. Smí být jen
@@ -193,7 +195,7 @@ CVIK KILA faktorial(KILA n) {
 | Konstrukce | Zápis |
 |---|---|
 | Výpis | `ZARVI(x) TECKA` / `ZARVI("x je", x) TECKA` – hodnoty oddělené mezerou, na konci nový řádek; řetězcový literál je povolený jen tady |
-| Načtení | `SEZER(x) TECKA` – celé číslo do proměnné `KILA` |
+| Načtení | `SEZER(x) TECKA` – celé číslo do proměnné `KILA`; čte jeden řádek vstupu, který obsahuje jen číslo zapsané číslicemi, třeba `-42` (mezery okolo nevadí) |
 
 ## 11. Výplňová slova
 
