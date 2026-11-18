@@ -378,17 +378,19 @@ class Generator:
     def _for(self, node: ForStatement) -> None:
         """SERIE i = a DO b PO k {body}, both bounds computed once before the loop:
 
-            i = a, end = b (hidden variable)
+            a, b computed, then end = b (hidden variable) and i = a
             test: i <= end (i >= end for a negative k), JMC exit
             body
             next: i = i + k (target of JEDEM), JMP test
             exit:
         """
+        # b is on top of a, so it is stored first; i gets its value only after both bounds
+        # are known, so `SERIE i = jedna DO i` uses the old value of i as the end
         self._expression(node.start)
-        self._store(node.variable)
-        end = self._allocate()
         self._expression(node.end)
+        end = self._allocate()
         self._emit(Op.STO, 0, end, node.line)
+        self._store(node.variable)
 
         test = self._here()
         self._load(node.variable)

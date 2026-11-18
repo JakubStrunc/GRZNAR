@@ -121,12 +121,13 @@ def test_expressions(capsys: pytest.CaptureFixture[str]) -> None:
 KILA x = pet TECKA
 ZARVI(-sedm / dva, -sedm % dva, dva + tri * ctyri, (dva + tri) * ctyri) TECKA
 ZARVI(JO A NESMYSL, JO NEBO NESMYSL, NESMYSL NEBO NESMYSL, JO NEBO JO, NE JO) TECKA
+ZARVI((JO NEBO JO) == JO, (JO NEBO JO) != (NE NESMYSL)) TECKA
 ZARVI(JO == JO, JO != NESMYSL, NE (jedna < dva)) TECKA
 ZARVI(PAKLIZE (x < tri) jedna JINAC PAKLIZE (x < sest) dva JINAC tri) TECKA
 ZARVI(PAKLIZE (x > nula) JO JINAC NESMYSL, "x je", x) TECKA
 """
     assert run_source(source, capsys) == (
-        "-3 -1 14 20\nNESMYSL JO NESMYSL JO NESMYSL\nJO JO NESMYSL\n2\nJO x je 5\n"
+        "-3 -1 14 20\nNESMYSL JO NESMYSL JO NESMYSL\nJO NESMYSL\nJO JO NESMYSL\n2\nJO x je 5\n"
     )
 
 
@@ -154,6 +155,23 @@ SERIE i = -jedna DO ctyri {
 }
 """
     assert run_source(source, capsys) == "minus\nnula\ndvakrat\nlimit\n"
+
+
+def test_switch_default_and_single_evaluation(capsys: pytest.CaptureFixture[str]) -> None:
+    # dalsi() counts its calls: evaluated again for every DYZ it would return 2 and match
+    source = """
+KILA volani = nula TECKA
+CVIK KILA dalsi() {
+    volani = volani + jedna TECKA
+    VPAL volani TECKA
+}
+COPAK (dalsi()) {
+    DYZ dva: ZARVI("dva") TECKA
+    DYZ tri: ZARVI("tri") TECKA
+    VOSTATNI: ZARVI("jinak", volani) TECKA
+}
+"""
+    assert run_source(source, capsys) == "jinak 1\n"
 
 
 def test_while_with_break_and_continue(capsys: pytest.CaptureFixture[str]) -> None:
@@ -191,16 +209,32 @@ ZARVI(i) TECKA
     assert run_source(source, capsys) == "1\n5\n7\n"
 
 
+def test_for_bounds_are_computed_before_the_variable_changes(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    # the end bound is the old i (3), not the start value just stored into i
+    source = """
+KILA i = tri, pocet = nula TECKA
+SERIE i = jedna DO i {
+    pocet = pocet + jedna TECKA
+}
+ZARVI(pocet, i) TECKA
+"""
+    assert run_source(source, capsys) == "3 4\n"
+
+
 def test_do_loops(capsys: pytest.CaptureFixture[str]) -> None:
+    # JEDEM must go to the condition: in both loops it comes when the condition ends the loop,
+    # a jump to the start of the body would print one more number
     source = """
 KILA n = nula TECKA
 MAKEJ {
     n = n + jedna TECKA
-    PAKLIZE (n == dva) {
+    PAKLIZE (n == tri) {
         JEDEM TECKA
     }
     ZARVI(n) TECKA
-} AZ (n >= ctyri) TECKA
+} AZ (n >= tri) TECKA
 MAKEJ {
     ZARVI("jednou") TECKA
 } DOKAVAD (NESMYSL) TECKA
@@ -210,9 +244,16 @@ MAKEJ {
         KASLU NA TO TECKA
     }
 } DOKAVAD (JO) TECKA
+MAKEJ {
+    n = n + jedna TECKA
+    PAKLIZE (n == devet) {
+        JEDEM TECKA
+    }
+    ZARVI(n) TECKA
+} DOKAVAD (n < devet) TECKA
 ZARVI(n) TECKA
 """
-    assert run_source(source, capsys) == "1\n3\n4\njednou\n7\n"
+    assert run_source(source, capsys) == "1\n2\njednou\n8\n9\n"
 
 
 def test_procedures_and_functions(capsys: pytest.CaptureFixture[str]) -> None:
@@ -234,14 +275,18 @@ CVIK vypis(KILA x) {
     }
     ZARVI(x) TECKA
 }
+CVIK TAKJAK kladne(KILA x) {
+    VPAL x > nula TECKA
+}
 zvys(pet) TECKA
 dvojnasobek(tri) TECKA
 ZARVI(pocet, dvojnasobek(dvojnasobek(dva))) TECKA
 ZARVI(pocet, rozdil(deset, tri)) TECKA
 vypis(-jedna) TECKA
 vypis(dva) TECKA
+ZARVI(kladne(dva), kladne(-dva)) TECKA
 """
-    assert run_source(source, capsys) == "6 8\n8 7\n2\n"
+    assert run_source(source, capsys) == "6 8\n8 7\n2\nJO NESMYSL\n"
 
 
 def test_scopes_and_shadowing(capsys: pytest.CaptureFixture[str]) -> None:
