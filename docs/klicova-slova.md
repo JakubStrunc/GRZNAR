@@ -107,6 +107,9 @@ ZARVI("objem je", objem) TECKA
 | Proměnná | `KILA x TECKA` / `KILA x = pet TECKA` |
 | Více proměnných | `KILA a, b = dva, c TECKA` |
 
+Proměnná bez počáteční hodnoty začíná na `nula` (`KILA`), nebo `NESMYSL` (`TAKJAK`), a to při
+každém provedení deklarace, takže i v těle cyklu nebo při každém volání `CVIK`.
+
 ## 5. Přiřazení
 
 | Konstrukce | Zápis |
@@ -169,7 +172,11 @@ COPAK (d) {
 | Continue | `JEDEM TECKA` |
 
 U `SERIE` musí být proměnná deklarovaná dřív jako `KILA`, obě meze se počítají včetně
-a krok `PO` je nenulová celočíselná konstanta (výchozí je `jedna`).
+a krok `PO` je nenulová celočíselná konstanta (výchozí je `jedna`). Obě meze se spočítají
+jen jednou před prvním průchodem (jako v Pascalu), změna proměnných v mezi uvnitř těla
+počet průchodů nezmění. `JEDEM` přeskočí na přičtení kroku. Po skončení cyklu bez
+`KASLU NA TO` má proměnná první hodnotu za koncovou mezí (`SERIE i = jedna DO tri` skončí
+s `i` = 4).
 
 ## 9. Podprogramy
 
