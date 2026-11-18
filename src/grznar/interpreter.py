@@ -201,7 +201,10 @@ def _check_range(value: int, line: int) -> int:
 
 def _read_integer(line: int) -> int:
     """REA: read one line of stdin holding one integer, e.g. ` -42 ` (SEZER)."""
-    text = sys.stdin.readline().strip()
+    try:
+        text = sys.stdin.readline().strip()
+    except UnicodeDecodeError:  # bytes that are not text in the console encoding
+        raise GrznarError("INVALID_INPUT", line, 0) from None
     digits = text.removeprefix("-")
     # isdigit() alone accepts digits of other scripts, int() alone accepts "1_000"
     if not (digits.isascii() and digits.isdigit()):

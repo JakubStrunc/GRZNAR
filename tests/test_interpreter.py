@@ -1,6 +1,7 @@
 """Tests of the PL/0 interpreter on hand-written instruction lists.
 
-Calls use the convention planned for the generator: the caller reserves one cell for the
+Calls use the convention of the generator (architektura.md, Paměť a volání): the caller
+reserves one cell for the
 result (functions only), pushes the arguments and calls. Inside the callee the last
 argument is at address -1, the one before it at -2 and the result cell just below the
 arguments. After RET the caller drops the arguments with a negative INT, so the result
@@ -280,3 +281,11 @@ def test_bad_input_reports_line(text: str, code: str, monkeypatch: pytest.Monkey
     ]
     error = run_error(program)
     assert (error.code, error.line, error.column) == (code, 8, 0)
+
+
+def test_input_that_is_not_text(monkeypatch: pytest.MonkeyPatch) -> None:
+    stdin = io.TextIOWrapper(io.BytesIO(b"\xe9\n"), encoding="utf-8")
+    monkeypatch.setattr(sys, "stdin", stdin)
+    program = [Instruction(Op.INT, 0, 3, line=1), Instruction(Op.REA, 0, 0, line=4)]
+    error = run_error(program)
+    assert (error.code, error.line) == ("INVALID_INPUT", 4)
