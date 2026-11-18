@@ -94,6 +94,7 @@ Chyby CLI nemají pozici, výpis je pak `chyba <KÓD>: <hláška>`.
 | `FILE_NOT_FOUND` | zdrojový soubor neexistuje | `{path}` neexistuje. Beru si sluchátka, abych tě neposlouchal. | `{path}` neexistuje. Beru si sluchátka, abych tě neposlouchal. |
 | `FILE_NOT_READABLE` | soubor nejde přečíst | `{path}` se nedá přečíst. Seš debil, podívej se na to znova. | `{path}` se nedá přečíst. Seš [_], podívej se na to znova. |
 | `WRONG_FILE_EXTENSION` | soubor nemá příponu `.grz` | Tohle není `.grz`. Když už hadry, tak aspoň nějakou značku. | Tohle není `.grz`. Když už hadry, tak aspoň nějakou značku. |
+| `WRONG_ARGUMENTS` | špatně zadané argumenty (chybí soubor, neznámý přepínač); pod hláškou se vypíše řádek `použití:` | Takhle se to nespouští, vole. Přemejšlej, používej hlavu a podívej se do `--help`. | Takhle se to nespouští, [_]. Přemejšlej, používej hlavu a podívej se do `--help`. |
 
 ---
 

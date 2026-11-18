@@ -174,7 +174,9 @@ COPAK (d) {
 U `SERIE` musí být proměnná deklarovaná dřív jako `KILA`, obě meze se počítají včetně
 a krok `PO` je nenulová celočíselná konstanta (výchozí je `jedna`). Obě meze se spočítají
 jen jednou před prvním průchodem (jako v Pascalu), změna proměnných v mezi uvnitř těla
-počet průchodů nezmění. `JEDEM` přeskočí na přičtení kroku. Po skončení cyklu bez
+počet průchodů nezmění. Proměnná dostane počáteční hodnotu až po spočítání obou mezí, takže
+`SERIE i = jedna DO i` použije jako koncovou mez původní `i`. `JEDEM` přeskočí na přičtení
+kroku. Po skončení cyklu bez
 `KASLU NA TO` má proměnná první hodnotu za koncovou mezí (`SERIE i = jedna DO tri` skončí
 s `i` = 4).
 
