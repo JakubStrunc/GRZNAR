@@ -4,8 +4,9 @@ from pathlib import Path
 
 import pytest
 
-from grznar.cli import EXIT_COMPILE_ERROR, EXIT_OK, EXIT_RUNTIME_ERROR, main
+from grznar.cli import EXIT_COMPILE_ERROR, EXIT_OK, EXIT_RUNTIME_ERROR, format_instruction, main
 from grznar.errors import message
+from grznar.synthesis.instructions import Instruction, Op
 
 
 def write_program(directory: Path, items: str, name: str = "program.grz") -> Path:
@@ -79,6 +80,34 @@ def test_instruction_listing(tmp_path: Path, capsys: pytest.CaptureFixture[str])
     path = write_program(tmp_path, "ZARVI(jedna + dva) TECKA")
     assert main([str(path), "--vypis-instrukce"]) == EXIT_OK
     lines = capsys.readouterr().out.splitlines()
-    assert lines[0] == "   0  INT 0 3      ř. 1"
-    assert lines[3] == "   3  OPR 0 2      ř. 2   ADD"
+    assert lines[0] == "   0  INT 0 3       ř. 1"
+    assert lines[3] == "   3  OPR 0 2       ř. 2    ADD"
     assert lines[-1] == "3"  # the program output follows the listing
+
+
+def test_long_instruction_keeps_a_gap() -> None:
+    instruction = Instruction(Op.LIT, 0, -999_999, line=3)
+    assert format_instruction(1, instruction) == "   1  LIT 0 -999999  ř. 3"
+
+
+@pytest.mark.parametrize("argv", [[], ["program.grz", "--slusnee"], ["a.grz", "b.grz"]])
+def test_wrong_arguments(argv: list[str], capsys: pytest.CaptureFixture[str]) -> None:
+    assert main(argv) == EXIT_COMPILE_ERROR
+    err = capsys.readouterr().err
+    assert err.startswith(f"chyba WRONG_ARGUMENTS: {message('WRONG_ARGUMENTS', False)}\n")
+    assert "použití: grznar" in err
+
+
+def test_wrong_arguments_polite(capsys: pytest.CaptureFixture[str]) -> None:
+    assert main(["--slusne"]) == EXIT_COMPILE_ERROR
+    assert message("WRONG_ARGUMENTS", True) in capsys.readouterr().err
+
+
+def test_help_is_czech(capsys: pytest.CaptureFixture[str]) -> None:
+    with pytest.raises(SystemExit) as caught:
+        main(["--help"])
+    assert caught.value.code == 0
+    out = capsys.readouterr().out
+    assert out.startswith("použití: grznar")
+    for english in ("usage", "options", "positional", "show this help"):
+        assert english not in out

@@ -117,6 +117,9 @@ MESSAGES_RUDE: dict[str, str] = {
     "FILE_NOT_FOUND": "`{path}` neexistuje. Beru si sluchátka, abych tě neposlouchal.",
     "FILE_NOT_READABLE": "`{path}` se nedá přečíst. Seš debil, podívej se na to znova.",
     "WRONG_FILE_EXTENSION": "Tohle není `.grz`. Když už hadry, tak aspoň nějakou značku.",
+    "WRONG_ARGUMENTS": (
+        "Takhle se to nespouští, vole. Přemejšlej, používej hlavu a podívej se do `--help`."
+    ),
 }
 
 MESSAGES_POLITE: dict[str, str] = {
@@ -204,6 +207,9 @@ MESSAGES_POLITE: dict[str, str] = {
     "FILE_NOT_FOUND": "`{path}` neexistuje. Beru si sluchátka, abych tě neposlouchal.",
     "FILE_NOT_READABLE": "`{path}` se nedá přečíst. Seš [_], podívej se na to znova.",
     "WRONG_FILE_EXTENSION": "Tohle není `.grz`. Když už hadry, tak aspoň nějakou značku.",
+    "WRONG_ARGUMENTS": (
+        "Takhle se to nespouští, [_]. Přemejšlej, používej hlavu a podívej se do `--help`."
+    ),
 }
 
 assert MESSAGES_RUDE.keys() == MESSAGES_POLITE.keys(), "both message sets must have the same keys"
