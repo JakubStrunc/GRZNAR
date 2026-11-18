@@ -167,8 +167,11 @@ Soubory v pořadí, v jakém je upravovat.
 
 ## Testy a příklady
 
-- `tests/test_lexer.py`, `test_parser.py`, `test_interpreter.py` – jednotkové testy jednotlivých fází.
-  Dokud fáze vyhazuje `NotImplementedError`, test se přeskočí (skip).
+- `tests/test_lexer.py`, `test_parser.py`, `test_semantics.py` – jednotkové testy analýzy.
+- `tests/test_interpreter.py` – interpret na ručně psaných seznamech instrukcí.
+- `tests/test_generator.py` – vygenerované instrukce spustí interpret: příklady z AST ve fixtures
+  a krátké programy přeložené skutečným lexerem, parserem a sémantikou.
+- `tests/test_cli.py` – `cli.main()`: formát chyb, návratové kódy, chyby souboru, výpis instrukcí.
 - `tests/test_examples.py` – end-to-end test celé pipeline.
 - `tests/fixtures/ast_examples.py` – ručně postavený AST každého příkladu (`AST_EXAMPLES`)
   včetně `data_type`, tedy stav po sémantice. `test_parser.py` porovná s ním výstup parseru
@@ -178,11 +181,11 @@ Soubory v pořadí, v jakém je upravovat.
 
 Jak funguje `test_examples`:
 
-1. Najde všechny `examples/*.grz`, každý je samostatný test (ID = název souboru).
+1. Najde všechny `examples/*.grz`, každý spustí dvakrát: s optimalizací a s `--bez-optimalizace`
+   (ID = název souboru a `opt` / `bez-opt`).
 2. Spustí `python -m grznar <soubor>` jako podproces s `PYTHONPATH=src`, takže balíček nemusí
    být nainstalovaný.
-3. Když je ve stderr `NotImplementedError`, test se přeskočí.
-4. Jinak musí být návratový kód 0 a stdout přesně stejný jako obsah `.out`.
+3. Návratový kód musí být 0 a stdout přesně stejný jako obsah `.out`.
 
 Příklady s očekávanou chybou (nenulový návratový kód) zatím test nepodporuje.
 
@@ -196,6 +199,8 @@ Příklady s očekávanou chybou (nenulový návratový kód) zatím test nepodp
   z `MESSAGES_RUDE`, s doplněnými parametry. Obě sady musí mít stejné klíče, hlídá to `assert`
   přímo v `errors.py`.
 - **`--slusne`** – přepne `cli.py` na slušné hlášky, výchozí jsou sprosté.
-- Výjimku chytá jen `cli.py`. Vypíše na stderr `soubor:řádek:sloupec: hláška` a vrátí kód 1.
+- Výjimku chytá jen `cli.py`. Vypíše na stderr `chyba <KÓD>, řádek <ř>, sloupec <s>: <hláška>`
+  (chybějící pozice se vynechá) a vrátí kód 1 při chybě překladu nebo souboru, 2 při běhové
+  chybě. Formát a příklady jsou v `chybove-hlasky.md`.
 - Interní chyby překladače (`NotImplementedError`, `assert`, chyby v kódu) se nechytají
   a skončí tracebackem. Nejsou určené uživateli, a proto jsou anglicky.

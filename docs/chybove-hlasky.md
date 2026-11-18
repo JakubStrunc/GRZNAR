@@ -24,7 +24,8 @@ chyba MISSING_TECKA, řádek 4, sloupec 18: Chybí `TECKA`. Příkaz bez tečky 
 chyba MISSING_TECKA, řádek 4, sloupec 18: Chybí `TECKA`. Příkaz bez tečky je poloviční dřep a poloviční dřepy nejsou dřepy, [_].
 ```
 
-Návratové kódy: `0` v pořádku, `1` chyba překladu (lexer, parser, sémantika), `2` běhová chyba.
+Návratové kódy: `0` v pořádku, `1` chyba překladu (lexer, parser, sémantika) nebo chyba CLI,
+`2` běhová chyba. Běhové chyby znají jen řádek, výpis je `chyba <KÓD>, řádek <ř>: <hláška>`.
 Chyby CLI nemají pozici, výpis je pak `chyba <KÓD>: <hláška>`.
 
 ---
