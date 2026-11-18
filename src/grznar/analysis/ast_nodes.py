@@ -2,7 +2,8 @@
 
 Role: interface between the parser and the later phases (AGENTS.md, rule 1),
     see docs/architektura.md.
-Produced by: analysis/parser.py; synthesis/optimizer.py returns a new AST.
+Produced by: analysis/parser.py; synthesis/optimizer.py simplifies it in place
+    (and may leave a bare Block as a statement).
 Consumed by: analysis/semantics.py, synthesis/optimizer.py, synthesis/generator.py.
 Responsible for:
     - one data class per grammar rule that carries meaning (docs/gramatika.ebnf),
