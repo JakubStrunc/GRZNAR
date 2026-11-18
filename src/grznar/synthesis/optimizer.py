@@ -16,8 +16,12 @@ from grznar.analysis.ast_nodes import Node, Program
 
 
 def optimize(program: Program) -> Program:
-    """Return the optimized program; folds constants first, then removes dead branches."""
-    raise NotImplementedError
+    """Return the optimized program; folds constants first, then removes dead branches.
+
+    For now the program is returned unchanged, so the whole pipeline runs; the two
+    optimizations below are not written yet.
+    """
+    return program
 
 
 def _fold_constants(node: Node) -> Node:
