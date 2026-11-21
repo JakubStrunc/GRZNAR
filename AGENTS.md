@@ -14,7 +14,7 @@ Pipeline: `analysis/` (`lexer.py → parser.py → semantics.py`) → `synthesis
 |---|---|
 | `pytest` | testy včetně všech `examples/*.grz` |
 | `ruff check` | lint |
-| `python -m grznar <soubor.grz> [--slusne] [--vypis-instrukce] [--bez-optimalizace]` | spuštění |
+| `python -m grznar <soubor.grz> [--sproste] [--vypis-instrukce] [--bez-optimalizace]` | spuštění (hlášky jsou výchozí slušné) |
 | `python build.py` | build `dist/grznar.exe` (jen Windows, jen na pokyn) |
 
 Skilly pro opakované úlohy jsou v `.claude/skills/` (branch-review, verify, new-example,
@@ -47,7 +47,7 @@ skoků, výpočet báze, statické/dynamické řetězce…) agent v odpovědi st
 - Interní výjimky, které nejsou určené uživateli (`NotImplementedError`, `assert`,
   chyby v samotném překladači), mají message anglicky.
 - Texty pro uživatele jsou česky: chybové hlášky překladače, nápověda a přepínače CLI
-  (`--slusne`, `--bez-optimalizace`).
+  (`--sproste`, `--bez-optimalizace`).
 - Uživatelské chybové hlášky jdou jen přes `errors.py` (`GrznarError` + `message`).
   Žádný `print` chybových textů jinde.
 - Každý nový kód chyby musí mít hlášku v `MESSAGES_RUDE` i v `MESSAGES_POLITE`.

@@ -213,7 +213,7 @@ Příklady s očekávanou chybou (nenulový návratový kód) zatím test nepodp
 - **`message(code, polite, params)`** – vrátí text z `MESSAGES_POLITE` (při `polite=True`), jinak
   z `MESSAGES_RUDE`, s doplněnými parametry. Obě sady musí mít stejné klíče, hlídá to `assert`
   přímo v `errors.py`.
-- **`--slusne`** – přepne `cli.py` na slušné hlášky, výchozí jsou sprosté.
+- **`--sproste`** – přepne `cli.py` na sprosté hlášky, výchozí jsou slušné.
 - Výjimku chytá jen `cli.py`. Vypíše na stderr `chyba <KÓD>, řádek <ř>, sloupec <s>: <hláška>`
   (chybějící pozice se vynechá) a vrátí kód 1 při chybě překladu nebo souboru, 2 při běhové
   chybě. Formát a příklady jsou v `chybove-hlasky.md`.

@@ -7,7 +7,8 @@ Output: Czech message text for cli.py through message().
 Responsible for:
     - GrznarError(code, line, column, **params)
     - MESSAGES_RUDE and MESSAGES_POLITE with the same keys (checked by an assert)
-    - choosing the message set (polite with --slusne) and filling in the {name}-style parameters
+    - choosing the message set (rude only with --sproste) and filling in the {name}-style
+      parameters
 Not responsible for:
     - catching and printing errors (cli.py)
     - internal compiler errors, which are not GrznarError and stay in English

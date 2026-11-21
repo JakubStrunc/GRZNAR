@@ -3,9 +3,9 @@
 Přehled všech chybových kódů a jejich hlášek. Kódy jsou anglicky (identifikátory v kódu,
 pravidlo 4), hlášky česky.
 
-- **Sprostá** varianta je výchozí, v kódu slovník `MESSAGES_RUDE`.
-- **Slušná** varianta se vypisuje s přepínačem `--slusne`, v kódu slovník `MESSAGES_POLITE`.
-  Je to stejná hláška, jen sprostá slova jsou nahrazená `[_]`.
+- **Slušná** varianta je výchozí, v kódu slovník `MESSAGES_POLITE`. Je to stejná hláška jako
+  sprostá, jen sprostá slova jsou nahrazená `[_]`.
+- **Sprostá** varianta se vypisuje s přepínačem `--sproste`, v kódu slovník `MESSAGES_RUDE`.
 
 Proměnné části jsou ve složených závorkách (`{name}`, `{expected}`), doplňuje je `message()`
 z atributů `GrznarError`.
@@ -18,10 +18,10 @@ chyba <KÓD>, řádek <ř>, sloupec <s>: <hláška>
 
 ```
 > python -m grznar trenink.grz
-chyba MISSING_TECKA, řádek 4, sloupec 18: Chybí `TECKA`. Příkaz bez tečky je poloviční dřep a poloviční dřepy nejsou dřepy, vole.
-
-> python -m grznar trenink.grz --slusne
 chyba MISSING_TECKA, řádek 4, sloupec 18: Chybí `TECKA`. Příkaz bez tečky je poloviční dřep a poloviční dřepy nejsou dřepy, [_].
+
+> python -m grznar trenink.grz --sproste
+chyba MISSING_TECKA, řádek 4, sloupec 18: Chybí `TECKA`. Příkaz bez tečky je poloviční dřep a poloviční dřepy nejsou dřepy, vole.
 ```
 
 Návratové kódy: `0` v pořádku, `1` chyba překladu (lexer, parser, sémantika) nebo chyba CLI,
@@ -105,6 +105,8 @@ Chyby CLI nemají pozici, výpis je pak `chyba <KÓD>: <hláška>`.
 - Každý kód musí mít hlášku v obou slovnících (pravidlo 4). Test může projít všechny kódy
   a ověřit, že klíče `MESSAGES_RUDE` a `MESSAGES_POLITE` jsou totožné.
 - Pozice: lexikální a syntaktické chyby mají řádek i sloupec, sémantické pozici uzlu AST,
-  běhové jen řádek z `Instruction.line`.
+  běhové jen řádek z `Instruction.line`. `MISSING_TECKA`, `MISSING_CLOSING_PAREN`
+  a `MISSING_CLOSING_BRACE` ukazují hned za poslední token, za kterým chybí (konec řádku
+  s příkazem bez tečky), ostatní syntaktické chyby na token, u kterého parser selhal.
 - Chybové příklady v `examples/errors/` mají v `.err` jen kód a řádek, takže testy fungují
   se sprostou i slušnou variantou.
