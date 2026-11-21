@@ -23,7 +23,8 @@ Všechno spojuje `cli.py`: přečte soubor, pustí fáze v tomto pořadí a zach
 
 ```
 src/grznar/
-  analysis/   lexer.py, tokens.py, parser.py, ast_nodes.py, symbol_table.py, semantics.py
+  analysis/   lexer.py, lexer_words.py, tokens.py, parser.py, ast_nodes.py, symbol_table.py,
+              semantics.py
   synthesis/  optimizer.py, instructions.py, generator.py
   interpreter.py, cli.py, errors.py, __main__.py
 ```
@@ -34,9 +35,15 @@ src/grznar/
 
 - **`tokens.py`** – definice `TokenType` a `Token` (typ, text, řádek, sloupec, `value`). `value` je
   vypočtená hodnota čísla (`int`) nebo obsah řetězce (`str`). Víceslovná klíčová slova
-  (`JDEM NA TO`, `HOTOVO VOLE`, `KASLU NA TO`) jsou jeden token. Jen data, žádná logika.
+  (`JDEM NA TO`, `HOTOVO VOLE`, `KASLU NA TO`) jsou jeden token. Obsahuje i tabulky slov
+  a operátorů (`KEYWORDS`, `MULTI_WORD_KEYWORDS`, `TWO_CHAR_OPERATORS`, `ONE_CHAR_OPERATORS`,
+  slovo → `TokenType`), podle kterých lexer rozpoznává tokeny, a obrácený `TOKEN_WORDS`
+  (`TokenType` → slovo), ze kterého parser skládá hlášku „čekal jsem `TECKA`“. Jen data,
+  žádná logika.
 - **`lexer.py`** – převádí text na seznam tokenů zakončený `EOF`, přeskakuje bílé znaky a komentáře
   a hlídá pozici. Neřeší, jestli tokeny dávají syntakticky smysl.
+- **`lexer_words.py`** – pomocné tabulky jen pro lexer: znakové sady, výplňové slovo `PROSTE`,
+  pokračování víceslovných klíčových slov a číslovky (`UNITS`, `TEENS`, `TENS`, tvary stovek).
 - **`parser.py`** – ručně psaný rekurzivní sestup, jedna metoda na jedno pravidlo gramatiky
   (`block` → `_block`). Staví AST a hlásí syntaktické chyby. Nekontroluje deklarace ani typy.
 - **`ast_nodes.py`** – uzly AST jako dataclassy, jeden na každé pravidlo gramatiky, které nese
@@ -50,9 +57,13 @@ src/grznar/
 
 ### synthesis/
 
-- **`optimizer.py`** – AST → ekvivalentní AST: skládání konstant a odstranění mrtvých větví.
-  Nesmí změnit chování programu a nehlásí sémantické chyby (ty už řešila `semantics.py`).
-  Nové uzly (složená konstanta) musí dostat `data_type` původního výrazu.
+- **`optimizer.py`** – zjednoduší AST na místě (nestaví nový strom) v jednom průchodu: skládání
+  konstant (`dva * tri + x` → `6 + x`, ternár se známou podmínkou) a odstranění mrtvých větví
+  (`PAKLIZE`/`DOKAVAD` s podmínkou známou při překladu). Nesmí změnit chování programu, proto
+  neskládá dělení nulou, výsledek mimo rozsah `KILA` ani nic s voláním funkce. Nehlásí sémantické
+  chyby (ty už řešila `semantics.py`). Složený literál dostane pozici a `data_type` původního
+  výrazu. Z `PAKLIZE (JO) { … }` nechá v seznamu příkazů holý `Block`, který parser nikdy
+  nevytvoří, takže ho generátor musí umět jako příkaz.
 - **`instructions.py`** – definice PL/0 instrukcí (`Op`, `OprCode`, `WriteMode`, `Instruction`) a jejich
   textová podoba pro `--vypis-instrukce`. `Instruction.line` nese řádek ve zdroji pro běhové chyby.
   Vstup a výstup jsou po celých číslech: `REA 0 0` načte číslo, `WRI 0 0` vypíše číslo,
@@ -79,8 +90,8 @@ Tyto soubory sdílí víc modulů. Změna v nich se musí označit v PR (AGENTS.
 
 | Rozhraní | Produkuje | Konzumuje |
 |---|---|---|
-| `tokens.py` | `lexer.py` | `parser.py` |
-| `ast_nodes.py` | `parser.py`, `optimizer.py` (vrací nový AST) | `semantics.py`, `optimizer.py`, `generator.py` |
+| `tokens.py` | `lexer.py` (tokeny) | `parser.py`; tabulky slov čte i `lexer.py` |
+| `ast_nodes.py` | `parser.py`, `optimizer.py` (upravuje AST na místě) | `semantics.py`, `optimizer.py`, `generator.py` |
 | `symbol_table.py` | `semantics.py` | jen `semantics.py` |
 | `instructions.py` | `generator.py` | `interpreter.py`, `cli.py` (výpis) |
 
@@ -122,18 +133,19 @@ Soubory v pořadí, v jakém je upravovat.
 
 **Nové klíčové slovo**
 1. `docs/gramatika.ebnf` a `docs/klicova-slova.md`
-2. `analysis/tokens.py` – nový člen `TokenType`
-3. `analysis/lexer.py` – rozpoznání slova místo identifikátoru
-4. `analysis/parser.py` – použití v příslušném pravidle
-5. `tests/test_lexer.py`
+2. `analysis/tokens.py` – nový člen `TokenType` a slovo v `KEYWORDS` (nebo `MULTI_WORD_KEYWORDS`);
+   lexer ho pak rozpozná sám, `lexer.py` se neupravuje
+3. `analysis/parser.py` – použití v příslušném pravidle
+4. `tests/test_lexer.py` – `test_cases_cover_every_token_type` hlídá, že nový token má test
 
 **Nový příkaz nebo výraz**
 1. `docs/gramatika.ebnf`
-2. `analysis/tokens.py` + `analysis/lexer.py` – jen pokud jsou potřeba nové tokeny
+2. `analysis/tokens.py` – jen pokud jsou potřeba nové tokeny (viz Nové klíčové slovo)
 3. `analysis/ast_nodes.py` – nový uzel
 4. `analysis/parser.py` – nová metoda pro pravidlo
 5. `analysis/semantics.py` – kontrola nového uzlu
-6. `synthesis/optimizer.py` – aspoň průchod nového uzlu beze změny
+6. `synthesis/optimizer.py` – skládání podvýrazů nového uzlu v `_statement`/`_expression`
+   (bez toho uzel projde beze změny)
 7. `synthesis/generator.py` – generování kódu
 8. `tests/test_parser.py`
 9. `examples/<nazev>.grz` + `.out` + AST v `tests/fixtures/ast_examples.py`
@@ -151,8 +163,9 @@ Soubory v pořadí, v jakém je upravovat.
 4. `tests/test_interpreter.py`
 
 **Nová optimalizace**
-1. `synthesis/optimizer.py` – nová funkce a její volání v `optimize()`
-2. test optimalizace (AST před a po)
+1. `synthesis/optimizer.py` – nový případ v `_statement` (příkazy) nebo `_expression` (výrazy),
+   optimalizátor prochází strom jen jednou
+2. `tests/test_optimizer.py` – AST před a po
 3. příklad, jehož výstup musí být stejný s `--bez-optimalizace` i bez něj
 
 **Nový přepínač CLI**
@@ -168,6 +181,8 @@ Soubory v pořadí, v jakém je upravovat.
 ## Testy a příklady
 
 - `tests/test_lexer.py`, `test_parser.py`, `test_semantics.py` – jednotkové testy analýzy.
+- `tests/test_optimizer.py` – AST před a po optimalizaci: skládání konstant, co se skládat nesmí
+  (dělení nulou, přetečení, volání), mrtvé větve.
 - `tests/test_interpreter.py` – interpret na ručně psaných seznamech instrukcí.
 - `tests/test_generator.py` – vygenerované instrukce spustí interpret: příklady z AST ve fixtures
   a krátké programy přeložené skutečným lexerem, parserem a sémantikou.
