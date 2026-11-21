@@ -97,6 +97,25 @@ Typy proto nese přímo AST:
   přiděluje sám. `analyze()` proto dál vrací `None`.
 - `String` typ nemá, smí být jen v `ZARVI` a generátor ho pozná podle třídy uzlu.
 
+### Paměť a volání
+
+Dohoda mezi `generator.py` a `interpreter.py`, kterou samotné `instructions.py` nevynutí.
+
+- Zásobník má `STACK_SIZE` buněk od indexu 0, registr `t` ukazuje na první volnou buňku.
+- Aktivační záznam začíná na bázi `b` třemi buňkami: statický řetězec (záznam bloku, kde je
+  funkce deklarovaná), dynamický řetězec (záznam volajícího) a návratová adresa. Lokální
+  proměnné jsou od adresy 3.
+- Hlavní blok má záznam na adrese 0 a jeho `RET` skočí na adresu 0, čímž program skončí.
+- `CVIK` jde deklarovat jen přímo v programu, takže úroveň v `LOD`/`STO`/`CAL` je jen 0
+  (vlastní záznam), nebo 1 (z funkce na globální proměnnou nebo volání jiné funkce).
+- Volání `f(a1, …, an)`:
+  1. u funkce s návratovou hodnotou volající rezervuje buňku na výsledek (`INT 0 1`),
+  2. uloží argumenty `a1 … an` na zásobník a provede `CAL`,
+  3. ve volané funkci je `an` na adrese `-1`, `a1` na `-n` a buňka na výsledek na `-(n+1)`;
+     `VPAL x` uloží hodnotu přes `STO 0 -(n+1)` a provede `RET`,
+  4. po návratu volající odstraní argumenty (`INT 0 -n`) a výsledek zůstane na vrcholu.
+- `KILA` je 32bitové celé číslo se znaménkem, přetečení hlásí interpret (`INTEGER_OVERFLOW`).
+
 ## Kam co patří (kuchařka)
 
 Soubory v pořadí, v jakém je upravovat.
@@ -148,8 +167,11 @@ Soubory v pořadí, v jakém je upravovat.
 
 ## Testy a příklady
 
-- `tests/test_lexer.py`, `test_parser.py`, `test_interpreter.py` – jednotkové testy jednotlivých fází.
-  Dokud fáze vyhazuje `NotImplementedError`, test se přeskočí (skip).
+- `tests/test_lexer.py`, `test_parser.py`, `test_semantics.py` – jednotkové testy analýzy.
+- `tests/test_interpreter.py` – interpret na ručně psaných seznamech instrukcí.
+- `tests/test_generator.py` – vygenerované instrukce spustí interpret: příklady z AST ve fixtures
+  a krátké programy přeložené skutečným lexerem, parserem a sémantikou.
+- `tests/test_cli.py` – `cli.main()`: formát chyb, návratové kódy, chyby souboru, výpis instrukcí.
 - `tests/test_examples.py` – end-to-end test celé pipeline.
 - `tests/fixtures/ast_examples.py` – ručně postavený AST každého příkladu (`AST_EXAMPLES`)
   včetně `data_type`, tedy stav po sémantice. `test_parser.py` porovná s ním výstup parseru
@@ -159,11 +181,11 @@ Soubory v pořadí, v jakém je upravovat.
 
 Jak funguje `test_examples`:
 
-1. Najde všechny `examples/*.grz`, každý je samostatný test (ID = název souboru).
+1. Najde všechny `examples/*.grz`, každý spustí dvakrát: s optimalizací a s `--bez-optimalizace`
+   (ID = název souboru a `opt` / `bez-opt`).
 2. Spustí `python -m grznar <soubor>` jako podproces s `PYTHONPATH=src`, takže balíček nemusí
    být nainstalovaný.
-3. Když je ve stderr `NotImplementedError`, test se přeskočí.
-4. Jinak musí být návratový kód 0 a stdout přesně stejný jako obsah `.out`.
+3. Návratový kód musí být 0 a stdout přesně stejný jako obsah `.out`.
 
 Příklady s očekávanou chybou (nenulový návratový kód) zatím test nepodporuje.
 
@@ -177,6 +199,8 @@ Příklady s očekávanou chybou (nenulový návratový kód) zatím test nepodp
   z `MESSAGES_RUDE`, s doplněnými parametry. Obě sady musí mít stejné klíče, hlídá to `assert`
   přímo v `errors.py`.
 - **`--slusne`** – přepne `cli.py` na slušné hlášky, výchozí jsou sprosté.
-- Výjimku chytá jen `cli.py`. Vypíše na stderr `soubor:řádek:sloupec: hláška` a vrátí kód 1.
+- Výjimku chytá jen `cli.py`. Vypíše na stderr `chyba <KÓD>, řádek <ř>, sloupec <s>: <hláška>`
+  (chybějící pozice se vynechá) a vrátí kód 1 při chybě překladu nebo souboru, 2 při běhové
+  chybě. Formát a příklady jsou v `chybove-hlasky.md`.
 - Interní chyby překladače (`NotImplementedError`, `assert`, chyby v kódu) se nechytají
   a skončí tracebackem. Nejsou určené uživateli, a proto jsou anglicky.

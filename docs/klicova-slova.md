@@ -86,6 +86,8 @@ Desetinná čísla jazyk nemá.
 | Celé číslo | `KILA` | `nula`, `ctyricet dva`, `-sedm` | `42` |
 | Pravdivostní hodnota | `TAKJAK` | `JO`, `NESMYSL` | `JO` / `NESMYSL` |
 
+- `KILA` je 32bitové celé číslo se znaménkem, rozsah −2 147 483 648 až 2 147 483 647.
+  Výsledek výpočtu nebo načtené číslo mimo rozsah je běhová chyba `INTEGER_OVERFLOW`.
 - Mezi `KILA` a `TAKJAK` se nic nepřevádí, smíchání je `TYPE_MISMATCH`.
 - Podmínky (`PAKLIZE`, `DOKAVAD`, `AZ`, ternár) musí být `TAKJAK`.
 - **Řetězcový literál** `"ahoj"` (escape jen `\"` a `\\`) není datový typ. Smí být jen
@@ -104,6 +106,9 @@ ZARVI("objem je", objem) TECKA
 | Konstanta | `PR KILA MAX = pet TECKA` (hodnota je jen literál) |
 | Proměnná | `KILA x TECKA` / `KILA x = pet TECKA` |
 | Více proměnných | `KILA a, b = dva, c TECKA` |
+
+Proměnná bez počáteční hodnoty začíná na `nula` (`KILA`), nebo `NESMYSL` (`TAKJAK`), a to při
+každém provedení deklarace, takže i v těle cyklu nebo při každém volání `CVIK`.
 
 ## 5. Přiřazení
 
@@ -167,7 +172,13 @@ COPAK (d) {
 | Continue | `JEDEM TECKA` |
 
 U `SERIE` musí být proměnná deklarovaná dřív jako `KILA`, obě meze se počítají včetně
-a krok `PO` je nenulová celočíselná konstanta (výchozí je `jedna`).
+a krok `PO` je nenulová celočíselná konstanta (výchozí je `jedna`). Obě meze se spočítají
+jen jednou před prvním průchodem (jako v Pascalu), změna proměnných v mezi uvnitř těla
+počet průchodů nezmění. Proměnná dostane počáteční hodnotu až po spočítání obou mezí, takže
+`SERIE i = jedna DO i` použije jako koncovou mez původní `i`. `JEDEM` přeskočí na přičtení
+kroku. Po skončení cyklu bez
+`KASLU NA TO` má proměnná první hodnotu za koncovou mezí (`SERIE i = jedna DO tri` skončí
+s `i` = 4).
 
 ## 9. Podprogramy
 
@@ -193,7 +204,7 @@ CVIK KILA faktorial(KILA n) {
 | Konstrukce | Zápis |
 |---|---|
 | Výpis | `ZARVI(x) TECKA` / `ZARVI("x je", x) TECKA` – hodnoty oddělené mezerou, na konci nový řádek; řetězcový literál je povolený jen tady |
-| Načtení | `SEZER(x) TECKA` – celé číslo do proměnné `KILA` |
+| Načtení | `SEZER(x) TECKA` – celé číslo do proměnné `KILA`; čte jeden řádek vstupu, který obsahuje jen číslo zapsané číslicemi, třeba `-42` (mezery okolo nevadí) |
 
 ## 11. Výplňová slova
 

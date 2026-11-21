@@ -66,6 +66,12 @@ def folded(source: str, type_word: str = "KILA") -> Node:
         # division by zero stays for runtime
         ("pet / nula", "(/ 5 0)"),
         ("pet % (dva - dva)", "(% 5 0)"),
+        # a result outside KILA stays, INTEGER_OVERFLOW must happen at runtime
+        ("tisic * tisic", "1000000"),
+        (
+            "devet set devadesat devet tisic * devet set devadesat devet tisic",
+            "(* 999000 999000)",
+        ),
         ("PAKLIZE (dva > jedna) x JINAC y", "x"),
         ("PAKLIZE (NESMYSL) x JINAC y + jedna", "(+ y 1)"),
         ("PAKLIZE (t) x JINAC dva * dva", "(? t x 4)"),

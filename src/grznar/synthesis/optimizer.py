@@ -9,7 +9,8 @@ Responsible for:
       a PAKLIZE that always runs leaves its bare Block in the statement list
     - keeping data_type and position on the literals it creates
 Not responsible for:
-    - changing what the program does (division by zero and calls always stay)
+    - changing what the program does (division by zero, results outside KILA and calls
+      always stay for runtime)
     - reporting semantic errors (semantics.py)
 """
 
@@ -38,6 +39,7 @@ from grznar.analysis.ast_nodes import (
     VariableDeclaration,
     WhileStatement,
 )
+from grznar.interpreter import INT_MAX, INT_MIN
 
 
 def optimize(program: Program) -> Program:
@@ -139,12 +141,12 @@ def _expression(node: Node) -> Node:
             match node.left, node.right:
                 case (Number() | Boolean() as left), (Number() | Boolean() as right):
                     value = _compute(node.operator, left.value, right.value)
-                    if value is not None:
+                    if value is not None and _fits(value):
                         return _literal(value, node)
         case UnaryOperation():
             node.operand = _expression(node.operand)
             match node.operator, node.operand:
-                case "-", Number(value=value):
+                case "-", Number(value=value) if _fits(-value):
                     return _literal(-value, node)
                 case "NE", Boolean(value=value):
                     return _literal(not value, node)
@@ -164,7 +166,6 @@ def _expression(node: Node) -> Node:
 
 def _compute(operator: str, left: int, right: int) -> int | bool | None:
     """value of `left operator right`, None when it must be left for runtime"""
-    # ponytail: no INTEGER_OVERFLOW check, add one when #6 defines the integer range
     match operator:
         case "+":
             return left + right
@@ -196,6 +197,11 @@ def _compute(operator: str, left: int, right: int) -> int | bool | None:
         case "NEBO":
             return bool(left or right)
     raise AssertionError(f"unknown operator: {operator}")
+
+
+def _fits(value: int) -> bool:
+    """value fits into KILA, otherwise INTEGER_OVERFLOW must happen at runtime"""
+    return INT_MIN <= value <= INT_MAX
 
 
 def _divide(left: int, right: int) -> int:

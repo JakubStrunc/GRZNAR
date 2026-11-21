@@ -24,7 +24,8 @@ chyba MISSING_TECKA, řádek 4, sloupec 18: Chybí `TECKA`. Příkaz bez tečky 
 chyba MISSING_TECKA, řádek 4, sloupec 18: Chybí `TECKA`. Příkaz bez tečky je poloviční dřep a poloviční dřepy nejsou dřepy, [_].
 ```
 
-Návratové kódy: `0` v pořádku, `1` chyba překladu (lexer, parser, sémantika), `2` běhová chyba.
+Návratové kódy: `0` v pořádku, `1` chyba překladu (lexer, parser, sémantika) nebo chyba CLI,
+`2` běhová chyba. Běhové chyby znají jen řádek, výpis je `chyba <KÓD>, řádek <ř>: <hláška>`.
 Chyby CLI nemají pozici, výpis je pak `chyba <KÓD>: <hláška>`.
 
 ---
@@ -83,8 +84,8 @@ Chyby CLI nemají pozici, výpis je pak `chyba <KÓD>: <hláška>`.
 |---|---|---|---|
 | `DIVISION_BY_ZERO` | dělení nebo modulo nulou | Dělit nulou? Nebuďte nuly a začněte dřepovat. | Dělit nulou? Nebuďte nuly a začněte dřepovat. |
 | `STACK_OVERFLOW` | přetečení zásobníku | Přetížils to. Lepší je žít rok jako tygr než deset let jako krysa, ale tohle je moc i na tygra. | Přetížils to. Lepší je žít rok jako tygr než deset let jako krysa, ale tohle je moc i na tygra. |
-| `INVALID_INPUT` | `SEZER` dostal nečíselný vstup | Tohle není číslo, tohle je výmluva. Chtít nestačí. | Tohle není číslo, tohle je výmluva. Chtít nestačí. |
-| `INTEGER_OVERFLOW` | výsledek přesáhl rozsah celého čísla | Přeložils to. Tolik se na tyč nevejde ani profíkovi. | Přeložils to. Tolik se na tyč nevejde ani profíkovi. |
+| `INVALID_INPUT` | řádek vstupu pro `SEZER` neobsahuje jedno celé číslo (i prázdný vstup) | Tohle není číslo, tohle je výmluva. Chtít nestačí. | Tohle není číslo, tohle je výmluva. Chtít nestačí. |
+| `INTEGER_OVERFLOW` | výsledek výpočtu nebo číslo ze `SEZER` je mimo rozsah `KILA` (32 bitů se znaménkem) | Přeložils to. Tolik se na tyč nevejde ani profíkovi. | Přeložils to. Tolik se na tyč nevejde ani profíkovi. |
 
 ## 5. Chyby CLI
 
@@ -93,6 +94,7 @@ Chyby CLI nemají pozici, výpis je pak `chyba <KÓD>: <hláška>`.
 | `FILE_NOT_FOUND` | zdrojový soubor neexistuje | `{path}` neexistuje. Beru si sluchátka, abych tě neposlouchal. | `{path}` neexistuje. Beru si sluchátka, abych tě neposlouchal. |
 | `FILE_NOT_READABLE` | soubor nejde přečíst | `{path}` se nedá přečíst. Seš debil, podívej se na to znova. | `{path}` se nedá přečíst. Seš [_], podívej se na to znova. |
 | `WRONG_FILE_EXTENSION` | soubor nemá příponu `.grz` | Tohle není `.grz`. Když už hadry, tak aspoň nějakou značku. | Tohle není `.grz`. Když už hadry, tak aspoň nějakou značku. |
+| `WRONG_ARGUMENTS` | špatně zadané argumenty (chybí soubor, neznámý přepínač); pod hláškou se vypíše řádek `použití:` | Takhle se to nespouští, vole. Přemejšlej, používej hlavu a podívej se do `--help`. | Takhle se to nespouští, [_]. Přemejšlej, používej hlavu a podívej se do `--help`. |
 
 ---
 
