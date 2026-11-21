@@ -205,16 +205,16 @@ def test_empty_program() -> None:
         ("KILA a TECKA", "MISSING_MAIN", 1, 1),
         ("JDEM NA TO\nKILA a TECKA", "MISSING_PROGRAM_END", 2, 13),
         ("JDEM NA TO\nHOTOVO VOLE\nKILA a TECKA", "CODE_AFTER_END", 3, 1),
-        ("JDEM NA TO\nKILA a\nHOTOVO VOLE", "MISSING_TECKA", 3, 1),
-        ("JDEM NA TO\nKILA a = (jedna + dva TECKA\nHOTOVO VOLE", "MISSING_CLOSING_PAREN", 2, 23),
-        ("JDEM NA TO\nCVIK f() {\nKILA a TECKA\nHOTOVO VOLE", "MISSING_CLOSING_BRACE", 4, 1),
+        ("JDEM NA TO\nKILA a\nHOTOVO VOLE", "MISSING_TECKA", 2, 7),
+        ("JDEM NA TO\nKILA a = (jedna + dva TECKA\nHOTOVO VOLE", "MISSING_CLOSING_PAREN", 2, 22),
+        ("JDEM NA TO\nCVIK f() {\nKILA a TECKA\nHOTOVO VOLE", "MISSING_CLOSING_BRACE", 3, 13),
         ("JDEM NA TO\nKILA a = jedna +", "UNEXPECTED_END_OF_FILE", 2, 17),
         ("JDEM NA TO\nKILA pet TECKA\nHOTOVO VOLE", "RESERVED_WORD_AS_IDENTIFIER", 2, 6),
         ("JDEM NA TO\nKILA PAKLIZE TECKA\nHOTOVO VOLE", "RESERVED_WORD_AS_IDENTIFIER", 2, 6),
         # comparisons do not chain, the parser stops before the second <
-        ("JDEM NA TO\nKILA a = b < c < d TECKA\nHOTOVO VOLE", "MISSING_TECKA", 2, 16),
+        ("JDEM NA TO\nKILA a = b < c < d TECKA\nHOTOVO VOLE", "MISSING_TECKA", 2, 15),
         # multiple assignment is not allowed in a declaration
-        ("JDEM NA TO\nKILA a = b = nula TECKA\nHOTOVO VOLE", "MISSING_TECKA", 2, 12),
+        ("JDEM NA TO\nKILA a = b = nula TECKA\nHOTOVO VOLE", "MISSING_TECKA", 2, 11),
     ],
 )
 def test_syntax_error_position(source: str, code: str, line: int, column: int) -> None:
@@ -345,9 +345,11 @@ def test_switch_labels() -> None:
     [
         ("jedna = a TECKA", "INVALID_ASSIGNMENT_TARGET", 2, 1),
         ("COPAK (a) { VOSTATNI: VOSTATNI: }", "DUPLICATE_DEFAULT", 2, 23),
-        ("PAKLIZE (a) { ZARVI(a) TECKA", "MISSING_CLOSING_BRACE", 3, 1),
-        ("ZARVI(a TECKA", "MISSING_CLOSING_PAREN", 2, 9),
-        ("f(a)", "MISSING_TECKA", 3, 1),
+        ("PAKLIZE (a) { ZARVI(a) TECKA", "MISSING_CLOSING_BRACE", 2, 29),
+        ("ZARVI(a TECKA", "MISSING_CLOSING_PAREN", 2, 8),
+        ("f(a)", "MISSING_TECKA", 2, 5),
+        # the missing TECKA points to the end of its line, not to the next statement
+        ("ZARVI(jedna)\n\nZARVI(dva) TECKA", "MISSING_TECKA", 2, 13),
         ("MAKEJ { } TECKA", "UNEXPECTED_TOKEN", 2, 11),
     ],
 )

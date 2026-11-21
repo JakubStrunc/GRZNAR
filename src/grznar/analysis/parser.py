@@ -104,18 +104,27 @@ class Parser:
         self.position += 1
         return token
 
+    def _after_previous(self) -> tuple[int, int]:
+        """line and column just after the last consumed token, where a missing token belongs"""
+        # ponytail: a multi-word token split over lines is measured by its text joined with
+        # single spaces, so the column is only approximate there; store the end in Token if needed
+        previous = self.tokens[self.position - 1]
+        return previous.line, previous.column + len(previous.text)
+
     def _expect(self, token_type: TokenType) -> Token:
         """consume a token of the given type, otherwise GrznarError"""
         token = self._current()
         if token.type == token_type:
             return self._advance()
+        # a missing TECKA, ) or } is reported right after the token it should follow,
+        # not at the next token, which may be lines below
         match token_type:
             case TokenType.STATEMENT_END:
-                raise GrznarError("MISSING_TECKA", token.line, token.column)
+                raise GrznarError("MISSING_TECKA", *self._after_previous())
             case TokenType.RIGHT_PAREN:
-                raise GrznarError("MISSING_CLOSING_PAREN", token.line, token.column)
+                raise GrznarError("MISSING_CLOSING_PAREN", *self._after_previous())
             case TokenType.RIGHT_BRACE:
-                raise GrznarError("MISSING_CLOSING_BRACE", token.line, token.column)
+                raise GrznarError("MISSING_CLOSING_BRACE", *self._after_previous())
             case TokenType.IDENTIFIER if token.type in RESERVED_TYPES:
                 raise GrznarError(
                     "RESERVED_WORD_AS_IDENTIFIER", token.line, token.column, name=token.text
