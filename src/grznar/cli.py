@@ -10,6 +10,7 @@ Responsible for:
       English message and exit code 2
     - reading the source file (utf-8-sig) and reporting file errors as GrznarError
     - running lexer -> parser -> semantics -> optimizer -> generator -> interpreter
+    - a program nested too deep for the recursive phases reported as NESTING_TOO_DEEP
     - switching stdout and stderr to UTF-8
     - printing errors as `chyba <KÓD>, řádek <ř>, sloupec <s>: <hláška>` (docs/chybove-hlasky.md)
     - the readable instruction listing for --vypis-instrukce
@@ -138,11 +139,16 @@ def read_source(path: Path) -> str:
 
 def compile_source(source: str, optimized: bool) -> list[Instruction]:
     """Run all phases before the interpreter, GrznarError on a compile error."""
-    program = Parser(tokenize(source)).parse()
-    analyze(program)
-    if optimized:
-        program = optimize(program)
-    return generate(program)
+    try:
+        program = Parser(tokenize(source)).parse()
+        analyze(program)
+        if optimized:
+            program = optimize(program)
+        return generate(program)
+    except RecursionError:
+        # the parser and the tree walks are recursive, each nesting level takes about ten
+        # Python frames, so roughly a hundred nested parentheses fill the Python stack
+        raise GrznarError("NESTING_TOO_DEEP", 0, 0) from None
 
 
 def format_error(error: GrznarError, polite: bool) -> str:

@@ -55,6 +55,7 @@ Chyby CLI nemají pozici, výpis je pak `chyba <KÓD>: <hláška>`.
 | `INVALID_ASSIGNMENT_TARGET` | přiřazení do něčeho, co není proměnná | Do `{found}` nic nepřiřadíš. Zapomeň na všechno, co ses naučil, a začni znova. | Do `{found}` nic nepřiřadíš. Zapomeň na všechno, co ses naučil, a začni znova. |
 | `DUPLICATE_DEFAULT` | `COPAK` má víc větví `VOSTATNI` | Dvakrát `VOSTATNI`? Proto máte nohy jak kuřata. | Dvakrát `VOSTATNI`? Proto máte nohy jak kuřata. |
 | `RESERVED_WORD_AS_IDENTIFIER` | klíčové slovo nebo číslovka na místě identifikátoru (hlásí parser) | `{name}` je obsazený. Na tohle nemáš, vymysli si vlastní. | `{name}` je obsazený. Na tohle nemáš, vymysli si vlastní. |
+| `NESTING_TOO_DEEP` | program je zanořený tak hluboko (zhruba sto úrovní závorek), že na něj překladač nestačí; bez pozice | Tolik závorek do sebe? Tohle nezvedne ani profík, vole. Rozděl to na menší kusy. | Tolik závorek do sebe? Tohle nezvedne ani profík, [_]. Rozděl to na menší kusy. |
 
 ## 3. Sémantické chyby
 
@@ -75,6 +76,7 @@ Chyby CLI nemají pozici, výpis je pak `chyba <KÓD>: <hláška>`.
 | `ZERO_STEP` | `SERIE … PO nula`, krok cyklu je nula | Krok nula? Takhle se série nikdy nedokončí. Přešlapuješ na místě jak kuře, vole. | Krok nula? Takhle se série nikdy nedokončí. Přešlapuješ na místě jak kuře, [_]. |
 | `NOT_A_VARIABLE` | jméno funkce použité jako proměnná (`x = f TECKA`, `f = jedna TECKA`) | `{name}` je cvik, ne proměnná. Cvik se cvičí, do něj se nic neukládá. | `{name}` je cvik, ne proměnná. Cvik se cvičí, do něj se nic neukládá. |
 | `PARALLEL_COUNT_MISMATCH` | paralelní přiřazení má vlevo jiný počet proměnných než vpravo výrazů | Vlevo máš `{expected}` a vpravo `{found}`. Činka musí bejt vyvážená, jinak spadne. | Vlevo máš `{expected}` a vpravo `{found}`. Činka musí bejt vyvážená, jinak spadne. |
+| `DUPLICATE_TARGET` | stejná proměnná je v paralelním přiřazení vlevo víckrát (`{a, a} = {deset, dvacet}`) | `{name}` máš vlevo dvakrát. Dva cviky na jednu partii najednou, to nejde. | `{name}` máš vlevo dvakrát. Dva cviky na jednu partii najednou, to nejde. |
 | `CASE_LABEL_NOT_CONSTANT` | návěští `DYZ` je proměnná, ne konstanta `PR KILA` | `DYZ {name}`? Návěští je číslo nebo PR, ne něco, co se mění každou sérii. | `DYZ {name}`? Návěští je číslo nebo PR, ne něco, co se mění každou sérii. |
 | `DUPLICATE_CASE` | `COPAK` má dvakrát stejnou větev `DYZ` | `DYZ {value}` tam máš dvakrát. Spousta z vás jezdí pět sérií jak dementi, profíkovi stačí jedna. | `DYZ {value}` tam máš dvakrát. Spousta z vás jezdí pět sérií jak [_], profíkovi stačí jedna. |
 
