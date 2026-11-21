@@ -78,7 +78,8 @@ def test_byte_order_mark_is_skipped(tmp_path: Path, capsys: pytest.CaptureFixtur
 
 def test_instruction_listing(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     path = write_program(tmp_path, "ZARVI(jedna + dva) TECKA")
-    assert main([str(path), "--vypis-instrukce"]) == EXIT_OK
+    # without optimization, otherwise jedna + dva is folded into LIT 3 and there is no OPR
+    assert main([str(path), "--vypis-instrukce", "--bez-optimalizace"]) == EXIT_OK
     lines = capsys.readouterr().out.splitlines()
     assert lines[0] == "   0  INT 0 3       ř. 1"
     assert lines[3] == "   3  OPR 0 2       ř. 2    ADD"
