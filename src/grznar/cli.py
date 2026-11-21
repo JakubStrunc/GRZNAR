@@ -5,7 +5,8 @@ Input: command line arguments and the .grz source file.
 Output: program output on stdout, errors on stderr, exit code (EXIT_OK, EXIT_COMPILE_ERROR,
     EXIT_RUNTIME_ERROR).
 Responsible for:
-    - Czech switches and help (--slusne, --vypis-instrukce, --bez-optimalizace)
+    - Czech switches and help (--sproste, --vypis-instrukce, --bez-optimalizace); error
+      messages are polite by default, --sproste switches to the rude ones
     - a wrong command line reported as GrznarError WRONG_ARGUMENTS instead of argparse's
       English message and exit code 2
     - reading the source file (utf-8-sig) and reporting file errors as GrznarError
@@ -76,7 +77,10 @@ def build_argument_parser() -> ArgumentParser:
     switches = parser.add_argument_group("přepínače")
     switches.add_argument("-h", "--help", action="help", help="vypíše tuto nápovědu")
     switches.add_argument(
-        "--slusne", dest="polite", action="store_true", help="slušné chybové hlášky"
+        "--sproste",
+        dest="rude",
+        action="store_true",
+        help="sprosté chybové hlášky (výchozí jsou slušné)",
     )
     switches.add_argument(
         "--vypis-instrukce",
@@ -101,16 +105,17 @@ def main(argv: list[str] | None = None) -> int:
     try:
         args = parser.parse_args(argv)
     except GrznarError as error:
-        # the switches were not parsed, so --slusne has to be looked up in the raw arguments
-        polite = "--slusne" in (sys.argv[1:] if argv is None else argv)
+        # the switches were not parsed, so --sproste has to be looked up in the raw arguments
+        polite = "--sproste" not in (sys.argv[1:] if argv is None else argv)
         print(format_error(error, polite), file=sys.stderr)
         parser.print_usage(sys.stderr)
         return EXIT_COMPILE_ERROR
+    polite = not args.rude
     try:
         source = read_source(args.source)
         instructions = compile_source(source, optimized=not args.no_optimization)
     except GrznarError as error:
-        print(format_error(error, args.polite), file=sys.stderr)
+        print(format_error(error, polite), file=sys.stderr)
         return EXIT_COMPILE_ERROR
     if args.print_instructions:
         for index, instruction in enumerate(instructions):
@@ -119,7 +124,7 @@ def main(argv: list[str] | None = None) -> int:
         Interpreter(instructions).run()
     except GrznarError as error:
         sys.stdout.flush()  # the program output printed so far goes before the error
-        print(format_error(error, args.polite), file=sys.stderr)
+        print(format_error(error, polite), file=sys.stderr)
         return EXIT_RUNTIME_ERROR
     return EXIT_OK
 
