@@ -67,6 +67,9 @@ MESSAGES_RUDE: dict[str, str] = {
     ),
     "DUPLICATE_DEFAULT": "Dvakrát `VOSTATNI`? Proto máte nohy jak kuřata.",
     "RESERVED_WORD_AS_IDENTIFIER": "`{name}` je obsazený. Na tohle nemáš, vymysli si vlastní.",
+    "NESTING_TOO_DEEP": (
+        "Tolik závorek do sebe? Tohle nezvedne ani profík, vole. Rozděl to na menší kusy."
+    ),
     "UNDECLARED_IDENTIFIER": (
         "`{name}`? Tohle nikdo nezná. Nejdřív to nadeklaruj. Přemejšlej, používej hlavu."
     ),
@@ -103,6 +106,9 @@ MESSAGES_RUDE: dict[str, str] = {
     "NOT_A_VARIABLE": "`{name}` je cvik, ne proměnná. Cvik se cvičí, do něj se nic neukládá.",
     "PARALLEL_COUNT_MISMATCH": (
         "Vlevo máš `{expected}` a vpravo `{found}`. Činka musí bejt vyvážená, jinak spadne."
+    ),
+    "DUPLICATE_TARGET": (
+        "`{name}` máš vlevo dvakrát. Dva cviky na jednu partii najednou, to nejde."
     ),
     "CASE_LABEL_NOT_CONSTANT": (
         "`DYZ {name}`? Návěští je číslo nebo PR, ne něco, co se mění každou sérii."
@@ -157,6 +163,9 @@ MESSAGES_POLITE: dict[str, str] = {
     ),
     "DUPLICATE_DEFAULT": "Dvakrát `VOSTATNI`? Proto máte nohy jak kuřata.",
     "RESERVED_WORD_AS_IDENTIFIER": "`{name}` je obsazený. Na tohle nemáš, vymysli si vlastní.",
+    "NESTING_TOO_DEEP": (
+        "Tolik závorek do sebe? Tohle nezvedne ani profík, [_]. Rozděl to na menší kusy."
+    ),
     "UNDECLARED_IDENTIFIER": (
         "`{name}`? Tohle nikdo nezná. Nejdřív to nadeklaruj. Přemejšlej, používej hlavu."
     ),
@@ -193,6 +202,9 @@ MESSAGES_POLITE: dict[str, str] = {
     "NOT_A_VARIABLE": "`{name}` je cvik, ne proměnná. Cvik se cvičí, do něj se nic neukládá.",
     "PARALLEL_COUNT_MISMATCH": (
         "Vlevo máš `{expected}` a vpravo `{found}`. Činka musí bejt vyvážená, jinak spadne."
+    ),
+    "DUPLICATE_TARGET": (
+        "`{name}` máš vlevo dvakrát. Dva cviky na jednu partii najednou, to nejde."
     ),
     "CASE_LABEL_NOT_CONSTANT": (
         "`DYZ {name}`? Návěští je číslo nebo PR, ne něco, co se mění každou sérii."

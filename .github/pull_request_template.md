@@ -17,7 +17,7 @@
 
 ## Checklist
 
-- [ ] větev je `<jmeno>/dev` nebo `<jmeno>/devN` a má v sobě aktuální `origin/main`
+- [ ] větev má v sobě aktuální `origin/main`
 - [ ] `pytest` prošel
 - [ ] `ruff check` prošel
 - [ ] `docs/gramatika.ebnf` je aktualizovaná (pokud se mění jazyk)

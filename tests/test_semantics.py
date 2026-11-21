@@ -119,6 +119,7 @@ def test_valid_program(body: str) -> None:
         ),
         ("KILA k TECKA\nCOPAK (k) { DYZ k: }", "CASE_LABEL_NOT_CONSTANT", 3, 17),
         ("KILA a, b TECKA\n{a, b} = {jedna} TECKA", "PARALLEL_COUNT_MISMATCH", 3, 1),
+        ("KILA a TECKA\n{a, a} = {deset, dvacet} TECKA", "DUPLICATE_TARGET", 3, 5),
     ],
 )
 def test_semantic_error(body: str, code: str, line: int, column: int) -> None:

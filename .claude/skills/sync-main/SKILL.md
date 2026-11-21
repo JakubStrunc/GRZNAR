@@ -1,16 +1,17 @@
 ---
 name: sync-main
-description: Aktualizuje aktuální větev <jmeno>/dev (nebo <jmeno>/devN) – fetch a merge origin/main. Při jakémkoli konfliktu se zastaví a zeptá. Použij, když uživatel chce větev srovnat s mainem.
+description: Aktualizuje aktuální vlastní dev větev (např. jastr/dev) – fetch a merge origin/main. Při jakémkoli konfliktu se zastaví a zeptá. Použij, když uživatel chce větev srovnat s mainem.
 ---
 
 # Merge origin/main do vlastní dev větve
 
 Tento skill sám o sobě je pokyn ke změně větve (AGENTS.md, pravidlo 9), ale **nepushuje**.
-Větve jsou `<jmeno>/dev`, `<jmeno>/dev2`… a srovnávají se **mergem** `origin/main`, ne rebasem.
+Každý má vlastní dlouhodobou dev větev (`jastr/dev` Jakub, `breznaa/dev` Adam), srovnává se
+**mergem** `origin/main`, ne rebasem.
 
 1. `git status` – pokud jsou necommitnuté změny, zastav se a zeptej se (commit / stash / zrušit).
-2. Ověř aktuální větev (`git branch --show-current`). Musí odpovídat `<jmeno>/dev` nebo
-   `<jmeno>/devN`. Na `main` ani na cizí větvi nic nedělej. Pokud nevíš, za koho pracuješ
+2. Ověř aktuální větev (`git branch --show-current`). Musí to být vlastní dev větev toho, za koho
+   pracuješ; na `main` ani na cizí větvi nic nedělej. Pokud nevíš, za koho pracuješ
    (Jakub, nebo Adam), zeptej se.
 3. `git fetch origin`
 4. `git merge origin/main`

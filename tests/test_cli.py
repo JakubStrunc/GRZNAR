@@ -45,6 +45,15 @@ def test_runtime_error_has_only_line(tmp_path: Path, capsys: pytest.CaptureFixtu
     assert capsys.readouterr().err == f"chyba DIVISION_BY_ZERO, řádek 3: {text}\n"
 
 
+def test_too_deep_nesting_is_an_error_not_a_traceback(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    path = write_program(tmp_path, "ZARVI(" + "(" * 500 + "jedna" + ")" * 500 + ") TECKA")
+    assert main([str(path)]) == EXIT_COMPILE_ERROR
+    text = message("NESTING_TOO_DEEP", False)
+    assert capsys.readouterr().err == f"chyba NESTING_TOO_DEEP: {text}\n"
+
+
 def test_missing_file(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     path = tmp_path / "nic.grz"
     assert main([str(path)]) == EXIT_COMPILE_ERROR

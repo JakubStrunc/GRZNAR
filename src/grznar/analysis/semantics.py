@@ -218,6 +218,14 @@ class Analyzer:
                 expected=len(node.targets),
                 found=len(node.expressions),
             )
+        # {a, a} = {deset, dvacet} would leave a with one of the two values by chance
+        names: set[str] = set()
+        for target in node.targets:
+            if target.name in names:
+                raise GrznarError(
+                    "DUPLICATE_TARGET", target.line, target.column, name=target.name
+                )
+            names.add(target.name)
         # all right sides are computed before any assignment
         value_types = [self._expression(expression) for expression in node.expressions]
         for target, value_type, expression in zip(
