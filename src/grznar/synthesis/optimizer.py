@@ -1,18 +1,4 @@
-"""AST optimizer producing an equivalent, simpler AST.
-
-Role: synthesis phase 1 (optimizer, skipped with --bez-optimalizace), see docs/architektura.md.
-Input: checked Program (AST) from semantics.py, passed by cli.py.
-Output: optimized Program passed to generator.py (the same tree, changed in place).
-Responsible for:
-    - constant folding: `2 * 3 + x` -> `6 + x`, a ternary with a known condition
-    - dead branch elimination: PAKLIZE and DOKAVAD whose condition is known after folding;
-      a PAKLIZE that always runs leaves its bare Block in the statement list
-    - keeping data_type and position on the literals it creates
-Not responsible for:
-    - changing what the program does (division by zero, results outside KILA and calls
-      always stay for runtime)
-    - reporting semantic errors (semantics.py)
-"""
+"""AST optimizer producing an equivalent, simpler AST."""
 
 from grznar.analysis.ast_nodes import (
     Assignment,
@@ -32,7 +18,6 @@ from grznar.analysis.ast_nodes import (
     PrintStatement,
     Program,
     ReturnStatement,
-    String,
     SwitchStatement,
     Ternary,
     UnaryOperation,
@@ -104,9 +89,7 @@ def _statement(node: Node) -> list[Node]:
         case ReturnStatement() if node.value is not None:
             node.value = _expression(node.value)
         case PrintStatement():
-            node.items = [
-                item if isinstance(item, String) else _expression(item) for item in node.items
-            ]
+            node.items = [_expression(item) for item in node.items]
     return [node]
 
 
