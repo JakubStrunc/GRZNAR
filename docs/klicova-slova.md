@@ -85,18 +85,24 @@ Desetinná čísla jazyk nemá.
 |---|---|---|---|
 | Celé číslo | `KILA` | `nula`, `ctyricet dva`, `-sedm` | `42` |
 | Pravdivostní hodnota | `TAKJAK` | `JO`, `NESMYSL` | `JO` / `NESMYSL` |
+| Řetězec | `KECY` | `"Ahoj, makáči!"`, `""` | `Ahoj, makáči!` |
 
 - `KILA` je 32bitové celé číslo se znaménkem, rozsah −2 147 483 648 až 2 147 483 647.
   Výsledek výpočtu nebo načtené číslo mimo rozsah je běhová chyba `INTEGER_OVERFLOW`.
-- Mezi `KILA` a `TAKJAK` se nic nepřevádí, smíchání je `TYPE_MISMATCH`.
+- Mezi `KILA`, `TAKJAK` a `KECY` se nic nepřevádí, smíchání je `TYPE_MISMATCH`.
 - Podmínky (`PAKLIZE`, `DOKAVAD`, `AZ`, ternár) musí být `TAKJAK`.
-- **Řetězcový literál** `"ahoj"` (escape jen `\"` a `\\`) není datový typ. Smí být jen
-  jako argument `ZARVI`, nedá se uložit do proměnné ani s ním počítat.
+- **`KECY`** je řetězec. Literál `"ahoj"` smí obsahovat diakritiku, escape jen `\"` a `\\`.
+  Řetězec jde uložit do proměnné, přiřadit, předat jako parametr, vrátit z `CVIK` a vypsat
+  přes `ZARVI`. Přiřazení `b = a` kopíruje hodnotu, pozdější změna `a` hodnotu `b` nezmění.
+  Operátory (`+`, `==`, `<` …) na `KECY` nejsou, `SEZER` ani `COPAK` s ním nepracují
+  a konstanta `PR KECY` neexistuje.
 
 ```
 KILA objem = nula TECKA
 TAKJAK splneno = NESMYSL TECKA
+KECY hlaska = "Ahoj, makáči!" TECKA
 ZARVI("objem je", objem) TECKA
+ZARVI(hlaska) TECKA
 ```
 
 ## 4. Deklarace
@@ -107,7 +113,8 @@ ZARVI("objem je", objem) TECKA
 | Proměnná | `KILA x TECKA` / `KILA x = pet TECKA` |
 | Více proměnných | `KILA a, b = dva, c TECKA` |
 
-Proměnná bez počáteční hodnoty začíná na `nula` (`KILA`), nebo `NESMYSL` (`TAKJAK`), a to při
+Proměnná bez počáteční hodnoty začíná na `nula` (`KILA`), `NESMYSL` (`TAKJAK`), nebo prázdném
+řetězci `""` (`KECY`), a to při
 každém provedení deklarace, takže i v těle cyklu nebo při každém volání `CVIK`.
 
 ## 5. Přiřazení
@@ -186,7 +193,7 @@ s `i` = 4).
 |---|---|
 | Funkce s návratovou hodnotou | `CVIK KILA bench(KILA vaha) { VPAL vaha * dva TECKA }` |
 | Procedura bez návratové hodnoty | `CVIK rozcvicka() { … VPAL TECKA }` |
-| Parametry | jen hodnotou: `CVIK f(KILA x, TAKJAK y)` |
+| Parametry | jen hodnotou: `CVIK f(KILA x, TAKJAK y, KECY z)` |
 | Rekurze | `VPAL n * faktorial(n - jedna) TECKA` |
 | Volání | `rozcvicka() TECKA` / `x = bench(pet) TECKA` |
 
@@ -203,7 +210,7 @@ CVIK KILA faktorial(KILA n) {
 
 | Konstrukce | Zápis |
 |---|---|
-| Výpis | `ZARVI(x) TECKA` / `ZARVI("x je", x) TECKA` – hodnoty oddělené mezerou, na konci nový řádek; řetězcový literál je povolený jen tady |
+| Výpis | `ZARVI(x) TECKA` / `ZARVI("x je", x) TECKA` – hodnoty oddělené mezerou, na konci nový řádek; `KECY` se vypíše jako text |
 | Načtení | `SEZER(x) TECKA` – celé číslo do proměnné `KILA`; čte jeden řádek vstupu, který obsahuje jen číslo zapsané číslicemi, třeba `-42` (mezery okolo nevadí) |
 
 ## 11. Výplňová slova
@@ -233,6 +240,7 @@ Slovo, které lexer přeskakuje stejně jako mezery. Dá se kdekoli mezi tokeny 
 | `PR` | konstanta | posilovna: osobní rekord (PR) |
 | `KILA` | celé číslo | Grznár: „dám 50 kg míň“ |
 | `TAKJAK` | pravdivostní hodnota | hovorová čeština: „takjak“ = tak jako tak, buď, anebo |
+| `KECY` | řetězec | hovorová čeština: „kecy“ = řeči, slova |
 | `JO` / `NESMYSL` | true / false | Grznár: „jo“, „to je prostě nesmysl“ |
 | `PAKLIZE` | if, ternární operátor | Grznár: „pakliže to nechápete“ |
 | `JINAC` | else | plzeňské nářečí |

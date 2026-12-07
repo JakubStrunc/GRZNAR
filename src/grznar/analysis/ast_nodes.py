@@ -15,7 +15,8 @@ Not responsible for:
 Position of a node is the position of its first token, except BinaryOperation and
 UnaryOperation, which use the position of the operator (errors point at the operator).
 Expression nodes derive from Expression and carry `data_type`, filled in by semantics.py
-(the parser leaves None); the generator uses it e.g. to print TAKJAK as JO / NESMYSL.
+(the parser leaves None); the generator uses it e.g. to print TAKJAK as JO / NESMYSL
+and KECY as text.
 Rules that only group tokens (item, block_item, statement, print_item, case_label,
 constant_value, expression...) have no node of their own.
 """
@@ -29,6 +30,7 @@ class DataType(Enum):
 
     INT = "KILA"
     BOOL = "TAKJAK"
+    STRING = "KECY"
 
 
 @dataclass(kw_only=True)
@@ -209,7 +211,7 @@ class ReturnStatement(Node):
 
 @dataclass
 class PrintStatement(Node):
-    """print_statement: `ZARVI(...)`; items are expressions or String literals."""
+    """print_statement: `ZARVI(...)`; items are expressions, a String literal among them."""
 
     items: list[Node]
 
@@ -280,7 +282,7 @@ class Boolean(Expression):
 
 
 @dataclass
-class String(Node):
-    """String literal, allowed only in PrintStatement.items; value without quotes."""
+class String(Expression):
+    """String literal (KECY); value without quotes, escapes already resolved."""
 
     value: str

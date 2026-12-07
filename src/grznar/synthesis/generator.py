@@ -6,7 +6,8 @@ Output: list of Instruction passed to interpreter.py (and printed by cli.py).
 Responsible for:
     - assigning addresses and levels to variables (it does not use the symbol table)
     - the calling convention shared with interpreter.py (architektura.md, Paměť a volání)
-    - choosing the output by Expression.data_type in ZARVI (number, or JO / NESMYSL)
+    - choosing the output by Expression.data_type in ZARVI (number, JO / NESMYSL, text)
+    - storing KECY texts in the record of the main block
     - generating jumps and backpatching their targets
     - emitting instructions while walking the AST with `match`
     - filling Instruction.line from the node, so runtime errors point to the source
@@ -25,6 +26,12 @@ two depths: 0 for the main block, 1 inside a function):
     RET 0 0         end of a procedure (a function always ends with VPAL)
     ...             (after) the main block continues
     RET 0 0         end of the program
+
+KECY: a text is stored in the record of the main block as a length cell followed by one
+cell per character (code point). A KECY value is the address of the length cell; the main
+block's record starts at stack index 0, so its address there is also the absolute index that
+`WRI 0 2` reads. Texts are never changed in place, a KECY assignment only stores another
+address, so two variables can share one text and changing one of them leaves the other as it was.
 
 Backpatching: a jump forward is emitted with address 0, its index is remembered and the
 address is filled in by _patch once the target is generated. The same is done for the
@@ -128,6 +135,8 @@ class Generator:
         self.scopes: list[dict[str, ScopeEntry]] = [{}]
         self.depth = MAIN_DEPTH
         self.next_address = RECORD_SIZE  # first free cell of the current record
+        self.main_next_address = RECORD_SIZE  # first free cell of the main block inside CVIK
+        self.strings: dict[str, int] = {}  # KECY text -> its address in the main record
         self.result_address: int | None = None  # where VPAL stores the value of a function
         self.loops: list[Loop] = []  # enclosing loops, the innermost last
 
@@ -179,6 +188,16 @@ class Generator:
         self.next_address += 1
         return address
 
+    def _allocate_static(self, size: int) -> int:
+        """Reserve cells in the record of the main block, which lives until the program ends."""
+        if self.depth == MAIN_DEPTH:
+            address = self.next_address
+            self.next_address += size
+        else:
+            address = self.main_next_address
+            self.main_next_address += size
+        return address
+
     def _level(self, info: VariableInfo) -> int:
         """Static links LOD/STO has to follow: 0 in its own record, 1 from CVIK to a global."""
         return self.depth - info.depth
@@ -208,16 +227,18 @@ class Generator:
                 self.scopes[-1][node.name] = ConstantInfo(int(node.value.value))
             case VariableDeclaration():
                 for variable in node.variables:
-                    self._variable_init(variable)
+                    self._variable_init(variable, node.type)
             case FunctionDeclaration():
                 self._function(node)
             case _:
                 self._statement(node)
 
-    def _variable_init(self, variable: VariableInit) -> None:
+    def _variable_init(self, variable: VariableInit, data_type: DataType) -> None:
         # the value is generated before the name is added, so in `KILA x = x + jedna`
         # inside a block the right side is still the outer x (the same as in semantics.py)
-        if variable.initializer is None:
+        if variable.initializer is None and data_type == DataType.STRING:
+            self._string(String("", line=variable.line, column=variable.column))
+        elif variable.initializer is None:
             self._emit(Op.LIT, 0, 0, variable.line)  # no value given: nula / NESMYSL
         else:
             self._expression(variable.initializer)
@@ -232,7 +253,7 @@ class Generator:
         info = FunctionInfo(self._here(), count, node.return_type is not None)
         self.scopes[-1][node.name] = info  # before the body, so the function can call itself
 
-        main_next_address = self.next_address
+        self.main_next_address = self.next_address
         self.depth = FUNCTION_DEPTH
         self.next_address = RECORD_SIZE
         self.result_address = -count - 1 if info.has_result else None
@@ -252,7 +273,7 @@ class Generator:
         self._patch(record, self.next_address)
 
         self.depth = MAIN_DEPTH
-        self.next_address = main_next_address
+        self.next_address = self.main_next_address
         self.result_address = None
         self._patch(skip, self._here())
 
@@ -438,6 +459,9 @@ class Generator:
                     self._print_text(item.value, item.line)
                 case Expression(data_type=DataType.BOOL):
                     self._print_boolean(item)
+                case Expression(data_type=DataType.STRING):
+                    self._expression(item)
+                    self._emit(Op.WRI, 0, WriteMode.STRING.value, item.line)
                 case _:
                     self._expression(item)
                     self._emit(Op.WRI, 0, WriteMode.NUMBER.value, item.line)
@@ -468,6 +492,8 @@ class Generator:
                 self._emit(Op.LIT, 0, node.value, node.line)
             case Boolean():
                 self._emit(Op.LIT, 0, int(node.value), node.line)
+            case String():
+                self._string(node)
             case Variable():
                 self._load(node)
             case Call():
@@ -486,6 +512,26 @@ class Generator:
                 self._ternary(node)
             case _:
                 raise AssertionError(f"unknown expression node: {node}")
+
+    def _string(self, node: String) -> None:
+        """KECY literal: write the text into its cells in the main record, push its address.
+
+        Each distinct text gets its cells once. The text is written at the place where the
+        literal is used, because a function using it may run before the main block reaches
+        any other use of the same text.
+        """
+        address = self.strings.get(node.value)
+        if address is None:
+            address = self._allocate_static(len(node.value) + 1)
+            self.strings[node.value] = address
+        level = self.depth - MAIN_DEPTH
+        # ponytail: the text is written again on every evaluation (same cells, same codes),
+        # an init section at the program start would write each text only once
+        cells = [len(node.value), *(ord(character) for character in node.value)]
+        for offset, code in enumerate(cells):
+            self._emit(Op.LIT, 0, code, node.line)
+            self._emit(Op.STO, level, address + offset, node.line)
+        self._emit(Op.LIT, 0, address, node.line)  # main record at 0: address = stack index
 
     def _binary(self, node: BinaryOperation) -> None:
         """Both operands are always computed, A and NEBO have no short-circuit evaluation."""

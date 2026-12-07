@@ -28,7 +28,7 @@ class TokenType(Enum):
     # identifiers and literals
     IDENTIFIER = auto()
     NUMBER = auto()  # number words, value in Token.value (int)
-    STRING = auto()  # "..." only as a ZARVI argument, content in Token.value (str)
+    STRING = auto()  # "..." literal of KECY, content in Token.value (str)
 
     # program structure
     PROGRAM_START = auto()  # JDEM NA TO
@@ -39,6 +39,7 @@ class TokenType(Enum):
     CONSTANT = auto()  # PR
     INT_TYPE = auto()  # KILA
     BOOL_TYPE = auto()  # TAKJAK
+    STRING_TYPE = auto()  # KECY
     FUNCTION = auto()  # CVIK
 
     # boolean literals
@@ -116,6 +117,7 @@ KEYWORDS: dict[str, TokenType] = {
     "PR": TokenType.CONSTANT,
     "KILA": TokenType.INT_TYPE,
     "TAKJAK": TokenType.BOOL_TYPE,
+    "KECY": TokenType.STRING_TYPE,
     "CVIK": TokenType.FUNCTION,
     "JO": TokenType.TRUE,
     "NESMYSL": TokenType.FALSE,
