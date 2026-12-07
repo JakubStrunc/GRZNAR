@@ -1,3 +1,5 @@
+"""Tests of the AST optimizer: constant folding and dead branch elimination."""
+
 from pathlib import Path
 
 import pytest

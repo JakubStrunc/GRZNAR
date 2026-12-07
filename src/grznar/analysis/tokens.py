@@ -1,18 +1,4 @@
-"""Token types and the Token data class of Grznar++.
-
-Role: interface between the lexer and the parser (AGENTS.md, rule 1), see docs/architektura.md.
-Produced by: analysis/lexer.py.
-Consumed by: analysis/parser.py.
-Responsible for:
-    - the TokenType enum (identifiers, literals, keywords, operators, delimiters, EOF)
-    - the Token data class with its position (line and column from 1) and literal value
-    - tables of keywords and operators (source word -> TokenType) used by the lexer,
-      and TOKEN_WORDS (TokenType -> source word) for parser error messages
-Not responsible for:
-    - recognizing tokens in the source text (lexer.py)
-    - number words and character sets (lexer_words.py)
-    - any logic, it holds data only
-"""
+"""Token types and the Token data class of Grznar++."""
 
 from dataclasses import dataclass
 from enum import Enum, auto

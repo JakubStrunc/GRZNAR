@@ -1,18 +1,4 @@
-"""Compiler error class and user-facing error messages.
-
-Role: error reporting shared by all phases, see docs/architektura.md (Chyby).
-Input: error codes raised as GrznarError by any phase, codes and texts follow
-    docs/chybove-hlasky.md.
-Output: Czech message text for cli.py through message().
-Responsible for:
-    - GrznarError(code, line, column, **params)
-    - MESSAGES_RUDE and MESSAGES_POLITE with the same keys (checked by an assert)
-    - choosing the message set (rude only with --sproste) and filling in the {name}-style
-      parameters
-Not responsible for:
-    - catching and printing errors (cli.py)
-    - internal compiler errors, which are not GrznarError and stay in English
-"""
+"""Compiler error class and user-facing error messages."""
 
 
 class GrznarError(Exception):

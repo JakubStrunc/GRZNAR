@@ -1,24 +1,4 @@
-"""Command line interface running the whole compiler pipeline.
-
-Role: glue between all phases, see docs/architektura.md (Přehled).
-Input: command line arguments and the .grz source file.
-Output: program output on stdout, errors on stderr, exit code (EXIT_OK, EXIT_COMPILE_ERROR,
-    EXIT_RUNTIME_ERROR).
-Responsible for:
-    - Czech switches and help (--sproste, --vypis-instrukce, --bez-optimalizace); error
-      messages are polite by default, --sproste switches to the rude ones
-    - a wrong command line reported as GrznarError WRONG_ARGUMENTS instead of argparse's
-      English message and exit code 2
-    - reading the source file (utf-8-sig) and reporting file errors as GrznarError
-    - running lexer -> parser -> semantics -> optimizer -> generator -> interpreter
-    - a program nested too deep for the recursive phases reported as NESTING_TOO_DEEP
-    - switching stdout and stderr to UTF-8
-    - printing errors as `chyba <KÓD>, řádek <ř>, sloupec <s>: <hláška>` (docs/chybove-hlasky.md)
-    - the readable instruction listing for --vypis-instrukce
-Not responsible for:
-    - any translation logic (analysis/, synthesis/, interpreter.py)
-    - message texts (errors.py)
-"""
+"""Command line interface running the whole compiler pipeline."""
 
 import argparse
 import sys

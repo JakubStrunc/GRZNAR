@@ -1,18 +1,4 @@
-"""Semantic analyzer checking the AST before synthesis.
-
-Role: analysis phase 3 (semantics), see docs/architektura.md.
-Input: Program (AST) from parser.py.
-Output: nothing; the same AST with `data_type` filled in on every expression node
-    continues to optimizer.py. Errors raise GrznarError.
-Responsible for:
-    - checking declarations, scopes and types
-    - checking VPAL, KASLU NA TO and JEDEM placement, SERIE steps and COPAK labels
-    - filling in Expression.data_type (the only change it makes to the AST)
-    - managing symbols through SymbolTable from symbol_table.py
-Not responsible for:
-    - changing the shape of the AST (optimizer.py)
-    - generating code (generator.py)
-"""
+"""Semantic analyzer checking the AST before synthesis."""
 
 from grznar.analysis.ast_nodes import (
     Assignment,

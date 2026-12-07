@@ -1,9 +1,4 @@
-"""Tests of the code generator: the generated instructions are run by the interpreter.
-
-The examples start from the hand-built AST in fixtures, so they do not need the parser.
-Constructs without an example are compiled from short Grznar++ sources through the real
-lexer, parser and semantics, which is much shorter than building their AST by hand.
-"""
+"""Tests of the code generator: the generated instructions are run by the interpreter."""
 
 import io
 import sys
@@ -24,7 +19,11 @@ EXAMPLES = Path(__file__).resolve().parent.parent / "examples"
 
 
 def compile_source(items: str) -> list[Instruction]:
-    """Compile a program with these items; JDEM NA TO is line 1, so items start on line 2."""
+    """Compile a program with these items; JDEM NA TO is line 1, so items start on line 2.
+
+    Constructs without an example go through the real lexer, parser and semantics, which is
+    much shorter than building their AST by hand.
+    """
     program = Parser(tokenize(f"JDEM NA TO\n{items}\nHOTOVO VOLE\n")).parse()
     analyze(program)
     return generate(program)
@@ -43,6 +42,7 @@ def run_error(items: str) -> GrznarError:
 
 @pytest.mark.parametrize("name", sorted(AST_EXAMPLES))
 def test_example_from_ast(name: str, capsys: pytest.CaptureFixture[str]) -> None:
+    # starts from the hand-built AST in fixtures, so it does not need the parser
     Interpreter(generate(AST_EXAMPLES[name])).run()
     expected = (EXAMPLES / f"{name}.out").read_text(encoding="utf-8")
     assert capsys.readouterr().out == expected

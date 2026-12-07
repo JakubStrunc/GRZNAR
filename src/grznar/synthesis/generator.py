@@ -1,42 +1,4 @@
-"""Code generator translating the AST into PL/0 instructions.
-
-Role: synthesis phase 2 (generator), see docs/architektura.md.
-Input: Program (AST) from optimizer.py, or from semantics.py with --bez-optimalizace.
-Output: list of Instruction passed to interpreter.py (and printed by cli.py).
-Responsible for:
-    - assigning addresses and levels to variables (it does not use the symbol table)
-    - the calling convention shared with interpreter.py (architektura.md, Paměť a volání)
-    - choosing the output by Expression.data_type in ZARVI (number, JO / NESMYSL, text)
-    - storing KECY texts in the record of the main block
-    - generating jumps and backpatching their targets
-    - emitting instructions while walking the AST with `match`
-    - filling Instruction.line from the node, so runtime errors point to the source
-Not responsible for:
-    - checking semantics, it assumes the AST passed semantics.py
-    - executing the code (interpreter.py)
-
-Layout of the generated code (CVIK is declared only in the main block, so there are just
-two depths: 0 for the main block, 1 inside a function):
-
-    INT 0 size      record of the main block, size filled in at the end
-    ...             items of the main block in source order
-    JMP 0 after     each CVIK in between: the main block jumps over its body
-    INT 0 size      entry of the function (target of CAL), size filled in after the body
-    ...             body
-    RET 0 0         end of a procedure (a function always ends with VPAL)
-    ...             (after) the main block continues
-    RET 0 0         end of the program
-
-KECY: a text is stored in the record of the main block as a length cell followed by one
-cell per character (code point). A KECY value is the address of the length cell; the main
-block's record starts at stack index 0, so its address there is also the absolute index that
-`WRI 0 2` reads. Texts are never changed in place, a KECY assignment only stores another
-address, so two variables can share one text and changing one of them leaves the other as it was.
-
-Backpatching: a jump forward is emitted with address 0, its index is remembered and the
-address is filled in by _patch once the target is generated. The same is done for the
-size in INT, which is known only after all variables of the record are allocated.
-"""
+"""Code generator translating the AST into PL/0 instructions."""
 
 from dataclasses import dataclass, field
 
@@ -130,6 +92,31 @@ class Loop:
 
 
 class Generator:
+    """Walks the AST and emits instructions; assigns addresses itself, without a symbol table.
+
+    Layout of the generated code (CVIK is declared only in the main block, so there are
+    just two depths: 0 for the main block, 1 inside a function):
+
+        INT 0 size      record of the main block, size filled in at the end
+        ...             items of the main block in source order
+        JMP 0 after     each CVIK in between: the main block jumps over its body
+        INT 0 size      entry of the function (target of CAL), size filled in after the body
+        ...             body
+        RET 0 0         end of a procedure (a function always ends with VPAL)
+        ...             (after) the main block continues
+        RET 0 0         end of the program
+
+    Backpatching: a jump forward is emitted with address 0, its index is remembered and
+    the address is filled in by _patch once the target is generated. The same is done for
+    the size in INT, which is known only after all variables of the record are allocated.
+
+    KECY: a text is stored in the record of the main block as a length cell followed by
+    one cell per character (code point). A KECY value is the address of the length cell;
+    the main block's record starts at stack index 0, so that address is also the absolute
+    index `WRI 0 2` reads. Texts are never changed in place, an assignment only stores
+    another address, so changing one variable leaves the others as they were.
+    """
+
     def __init__(self) -> None:
         self.code: list[Instruction] = []
         self.scopes: list[dict[str, ScopeEntry]] = [{}]

@@ -71,8 +71,8 @@ agent v odpovědi navrhne úpravu `architektura.md`, ale sám ji provede jen na 
 - Žádné globální proměnné kromě konstant psaných velkými písmeny (`STACK_SIZE`).
 - Každé `open()` má explicitně `encoding="utf-8"`. Kód musí fungovat na Windows, Linuxu
   i macOS, cesty jen přes `pathlib`.
-- Každý modul začíná docstringem podle šablony (Role, Input, Output, Responsible for,
-  Not responsible for). Když se mění zodpovědnost modulu, agent docstring aktualizuje.
+- Každý modul začíná jednořádkovým docstringem, co modul dělá. Delší vysvětlení principu
+  (rozložení paměti, generovaného kódu…) patří do docstringu třídy nebo funkce, které se týká.
 
 ### 8. Ověření
 

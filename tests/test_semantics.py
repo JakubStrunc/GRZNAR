@@ -1,3 +1,5 @@
+"""Tests of the semantic analyzer: scopes, types and statement placement."""
+
 import pytest
 
 from grznar.analysis.ast_nodes import (

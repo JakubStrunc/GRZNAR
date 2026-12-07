@@ -1,25 +1,4 @@
-"""Abstract syntax tree (AST) node data classes.
-
-Role: interface between the parser and the later phases (AGENTS.md, rule 1),
-    see docs/architektura.md.
-Produced by: analysis/parser.py; synthesis/optimizer.py simplifies it in place
-    (and may leave a bare Block as a statement).
-Consumed by: analysis/semantics.py, synthesis/optimizer.py, synthesis/generator.py.
-Responsible for:
-    - one data class per grammar rule that carries meaning (docs/gramatika.ebnf),
-      all derived from Node
-    - source position as keyword-only fields, e.g. `Number(42, line=1, column=5)`
-Not responsible for:
-    - any logic, nodes hold data only (each phase walks the tree with `match`)
-
-Position of a node is the position of its first token, except BinaryOperation and
-UnaryOperation, which use the position of the operator (errors point at the operator).
-Expression nodes derive from Expression and carry `data_type`, filled in by semantics.py
-(the parser leaves None); the generator uses it e.g. to print TAKJAK as JO / NESMYSL
-and KECY as text.
-Rules that only group tokens (item, block_item, statement, print_item, case_label,
-constant_value, expression...) have no node of their own.
-"""
+"""Abstract syntax tree (AST) node data classes."""
 
 from dataclasses import dataclass
 from enum import Enum
@@ -35,7 +14,11 @@ class DataType(Enum):
 
 @dataclass(kw_only=True)
 class Node:
-    """Base of all nodes, carries the position for error reporting."""
+    """Base of all nodes, carries the position for error reporting.
+
+    The position is that of the first token, except BinaryOperation and UnaryOperation,
+    which use the position of the operator (errors point at the operator).
+    """
 
     line: int
     column: int

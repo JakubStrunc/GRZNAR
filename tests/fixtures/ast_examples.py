@@ -1,10 +1,4 @@
-"""Hand-built AST for every program in examples/, keyed by the file name without .grz.
-
-Written by hand from the source, not copied from the parser, so a parser test can compare
-its output with it. Positions follow the convention in ast_nodes.py (first token,
-operator for binary and unary operations). `data_type` of expressions is filled in as if
-semantics.py had already run; the parser alone leaves it None.
-"""
+"""Hand-built AST for every program in examples/, keyed by the file name without .grz."""
 
 from grznar.analysis.ast_nodes import (
     Assignment,
@@ -718,6 +712,8 @@ STRINGS_AST = Program(
     column=1,
 )
 
+# Written by hand from the source, not copied from the parser, so a parser test can compare
+# its output with them. `data_type` is filled in as if semantics.py had already run.
 AST_EXAMPLES: dict[str, Program] = {
     "cykly": LOOPS_AST,
     "faktorial": FACTORIAL_AST,

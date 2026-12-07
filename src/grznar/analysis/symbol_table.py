@@ -1,17 +1,4 @@
-"""Symbol table with a stack of nested scopes.
-
-Role: interface of semantics.py (AGENTS.md, rule 1), see docs/architektura.md.
-Produced by: analysis/semantics.py.
-Consumed by: analysis/semantics.py only; the generator gets types from the AST
-    (Expression.data_type) and assigns addresses itself.
-Responsible for:
-    - the Symbol data class (name, kind, type, constant value, parameter types)
-    - opening and closing scopes, adding symbols, looking them up from the innermost scope
-    - raising GrznarError on a duplicate or unknown name
-Not responsible for:
-    - walking the AST (semantics.py)
-    - addresses and levels of variables (generator.py)
-"""
+"""Symbol table with a stack of nested scopes."""
 
 from dataclasses import dataclass, field
 from enum import Enum, auto
