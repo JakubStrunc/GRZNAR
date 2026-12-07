@@ -1,12 +1,7 @@
-"""Akceptační scénáře Grznar++ podle manuálu.
-
-Spouští je pytest (test_scenario, i v CI), nebo ručně z kořene repozitáře:
-`python tests/test_scenario.py [--exe dist/grznar.exe]`.
-"""
-
-from __future__ import annotations
+"""Acceptance scenarios from the manual (docs/testovaci-scenare.md)."""
 
 import argparse
+import io
 import os
 import re
 import subprocess
@@ -17,8 +12,6 @@ from pathlib import Path
 from textwrap import dedent
 
 import pytest
-
-ROOT = Path(__file__).resolve().parent.parent
 
 
 @dataclass(frozen=True)
@@ -303,50 +296,63 @@ CASES = (
 )
 
 
-def failure_reason(case: Case, result: subprocess.CompletedProcess[str]) -> str:
-    if result.returncode != case.status:
+def write_program(case: Case, directory: Path) -> Path:
+    path = directory / f"scenar_{case.number:02d}.grz"
+    path.write_bytes(case.program().encode("utf-8-sig" if case.bom else "utf-8"))
+    return path
+
+
+def failure_reason(case: Case, status: int, stdout: str, stderr: str) -> str:
+    """Czech reason why the run does not match the case, "" when it does."""
+    if status != case.status:
         return "jiný návratový kód"
     if case.error:
-        if not re.search(rf"(?m)^\s*chyba\s+{re.escape(case.error)}\b", result.stderr):
+        if not re.search(rf"(?m)^\s*chyba\s+{re.escape(case.error)}\b", stderr):
             return "chybí očekávaný kód chyby na stderr"
-        if case.diagnostic and case.diagnostic not in result.stderr:
+        if case.diagnostic and case.diagnostic not in stderr:
             return "chybí očekávaný text v hlášce"
-    elif result.stderr:
+    elif stderr:
         return "neočekávaný výstup na stderr"
     if case.listing:
-        if not result.stdout.endswith(case.stdout):
+        if not stdout.endswith(case.stdout):
             return "chybí výstup programu za výpisem instrukcí"
-        instructions = result.stdout[:-len(case.stdout)]
+        instructions = stdout[: -len(case.stdout)]
         for opcode in ("INT", "WRI", "RET"):
             if not re.search(rf"(?m)^\s*\d+\s+{opcode}\s+-?\d+\s+-?\d+\b", instructions):
                 return f"ve výpisu chybí instrukce {opcode}"
-    elif result.stdout != case.stdout:
+    elif stdout != case.stdout:
         return "jiný výstup na stdout"
     return ""
 
 
 @pytest.mark.parametrize("mode", [[], ["--bez-optimalizace"]], ids=["opt", "bez-opt"])
 @pytest.mark.parametrize("case", CASES, ids=lambda case: f"{case.number:02d}")
-def test_scenario(case: Case, mode: list[str], tmp_path: Path) -> None:
-    path = tmp_path / f"scenar_{case.number:02d}.grz"
-    path.write_bytes(case.program().encode("utf-8-sig" if case.bom else "utf-8"))
-    environment = {**os.environ, "PYTHONPATH": str(ROOT / "src"), "PYTHONIOENCODING": "utf-8"}
-    result = subprocess.run(
-        [sys.executable, "-m", "grznar", str(path), *case.flags, *mode],
-        input=case.stdin,
-        capture_output=True,
-        encoding="utf-8",
-        errors="replace",
-        env=environment,
-        timeout=10,
-    )
-    assert failure_reason(case, result) == "", (case.expected(), result)
+def test_scenario(
+    case: Case,
+    mode: list[str],
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # imported here, so that main() with --exe runs without the package installed
+    from grznar import cli
+
+    # cli.main() in this process is much faster than a new Python process per run
+    monkeypatch.setattr(sys, "stdin", io.StringIO(case.stdin))
+    status = cli.main([str(write_program(case, tmp_path)), *case.flags, *mode])
+    output = capsys.readouterr()
+    reason = failure_reason(case, status, output.out, output.err)
+    assert reason == "", (reason, case.expected(), output)
 
 
 def main() -> int:
+    """Run the cases by hand: `python tests/test_scenario.py [--exe dist/grznar.exe]`.
+
+    Unlike test_scenario, every run is a separate process, so it also checks the built exe.
+    """
     # Windows console defaults to cp1252, which cannot print the Czech scenario titles
     sys.stdout.reconfigure(encoding="utf-8")
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description="Akceptační scénáře Grznar++ podle manuálu.")
     parser.add_argument("--exe", type=Path, help="cesta k sestavenému grznar.exe")
     parser.add_argument("--rezim", choices=("oba", "normalni", "bez-optimalizace"), default="oba")
     actions = parser.add_mutually_exclusive_group()
@@ -370,7 +376,7 @@ def main() -> int:
     if args.zdroj is not None:
         case = cases_by_number[args.zdroj]
         if case.bom:
-            sys.stdout.write("\ufeff")
+            sys.stdout.write("﻿")
         sys.stdout.write(case.program())
         return 0
 
@@ -379,36 +385,41 @@ def main() -> int:
     environment = {**os.environ, "PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8"}
     try:
         probe = subprocess.run(
-            [*command, "--help"], capture_output=True, env=environment, timeout=10,
+            [*command, "--help"], capture_output=True, env=environment, timeout=10
         )
     except (OSError, subprocess.TimeoutExpired) as exc:
         print(f"Překladač nelze spustit: {exc}", file=sys.stderr)
         return 2
     if probe.returncode:
-        print("Překladač se nespustil. Spusť skript z prostředí s nainstalovaným grznar.",
-              file=sys.stderr)
+        print(
+            "Překladač se nespustil. Spusť skript z prostředí s nainstalovaným grznar.",
+            file=sys.stderr,
+        )
         print(probe.stderr.decode("utf-8", errors="replace"), file=sys.stderr, end="")
         return 2
 
     failed = 0
     with tempfile.TemporaryDirectory(prefix="grznar-test-") as directory:
         for case in cases:
-            path = Path(directory) / f"scenar_{case.number:02d}.grz"
-            path.write_bytes(case.program().encode("utf-8-sig" if case.bom else "utf-8"))
+            path = write_program(case, Path(directory))
             for mode in modes:
                 flags = ["--bez-optimalizace"] if mode == "bez-optimalizace" else []
                 label = f"{case.number:02d} [{mode}] {case.title}"
                 try:
                     result = subprocess.run(
-                        [*command, str(path), *case.flags, *flags], input=case.stdin,
-                        capture_output=True, encoding="utf-8", errors="replace",
-                        env=environment, timeout=10,
+                        [*command, str(path), *case.flags, *flags],
+                        input=case.stdin,
+                        capture_output=True,
+                        encoding="utf-8",
+                        errors="replace",
+                        env=environment,
+                        timeout=10,
                     )
                 except (OSError, subprocess.TimeoutExpired) as exc:
                     print(f"FAIL {label}: {exc}")
                     failed += 1
                     continue
-                reason = failure_reason(case, result)
+                reason = failure_reason(case, result.returncode, result.stdout, result.stderr)
                 if reason:
                     failed += 1
                     print(f"FAIL {label}: {reason}")
