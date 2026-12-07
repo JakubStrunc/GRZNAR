@@ -15,7 +15,9 @@ Not responsible for:
 
 REA and WRI work with whole integers, not single characters (team decision, a deviation
 from the character-based extended PL/0): `REA 0 0` reads an integer and pushes it,
-`WRI 0 0` pops and prints a number, `WRI 0 1` pops and prints a character (code point).
+`WRI 0 0` pops and prints a number, `WRI 0 1` pops and prints a character (code point),
+`WRI 0 2` pops the address of a KECY text and prints the text stored there (length cell,
+then one cell per character, see generator.py).
 """
 
 from dataclasses import dataclass
@@ -55,6 +57,7 @@ class OprCode(Enum):
 class WriteMode(Enum):
     NUMBER = 0  # print as a decimal integer
     CHARACTER = 1  # print as one character (Unicode code point)
+    STRING = 2  # value is the address of a KECY text, print the text stored there
 
 
 @dataclass(frozen=True)

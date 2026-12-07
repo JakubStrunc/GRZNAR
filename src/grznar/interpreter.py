@@ -6,7 +6,8 @@ Output: program output on stdout (compared with examples/*.out by the tests).
 Responsible for:
     - the registers p (program counter), b (activation record base), t (stack top)
     - executing instructions, procedure calls and following static links
-    - input and output through REA and WRI (WriteMode in the address)
+    - input and output through REA and WRI (WriteMode in the address), including
+      printing a KECY text stored in the stack
     - the range of KILA (32-bit signed integer, INT_MIN..INT_MAX)
     - runtime errors as GrznarError with the line from Instruction.line (column 0)
 Not responsible for:
@@ -90,6 +91,8 @@ class Interpreter:
                         print(value, end="")
                     case WriteMode.CHARACTER:
                         print(chr(value), end="")
+                    case WriteMode.STRING:
+                        print(self._text(value), end="")
 
     def _call(self, level: int, address: int, line: int) -> None:
         """CAL: write the first three cells of a new activation record at t and jump.
@@ -128,6 +131,11 @@ class Interpreter:
         index = self._base(level) + address
         assert 0 <= index < STACK_SIZE, f"variable address {index} is outside the stack"
         return index
+
+    def _text(self, address: int) -> str:
+        """KECY text at an absolute stack index: the length, then one code point per cell."""
+        length = self.stack[address]
+        return "".join(chr(code) for code in self.stack[address + 1 : address + 1 + length])
 
     def _push(self, value: int, line: int) -> None:
         if self.t >= STACK_SIZE:

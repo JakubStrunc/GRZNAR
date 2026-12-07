@@ -1,0 +1,15 @@
+JDEM NA TO
+// KECY: text v proměnné, kopie mezi proměnnými, text jako parametr a výsledek funkce
+KECY hlaska = "Ahoj, makáči!" TECKA
+ZARVI(hlaska) TECKA
+hlaska = "Hotovo" TECKA
+ZARVI(hlaska) TECKA
+KECY zaloha TECKA
+zaloha = hlaska TECKA
+hlaska = "delší text než předtím" TECKA
+ZARVI(hlaska, "/", zaloha) TECKA
+CVIK KECY vyber(TAKJAK silnej, KECY jinak) {
+    VPAL PAKLIZE (silnej) "makáč" JINAC jinak TECKA
+}
+ZARVI(vyber(JO, "kuře"), vyber(NESMYSL, zaloha)) TECKA
+HOTOVO VOLE

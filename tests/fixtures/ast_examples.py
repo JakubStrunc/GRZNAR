@@ -37,6 +37,7 @@ from grznar.analysis.ast_nodes import (
 
 INT = DataType.INT
 BOOL = DataType.BOOL
+STRING = DataType.STRING
 
 LOOPS_AST = Program(
     [
@@ -399,12 +400,20 @@ BRANCHING_AST = Program(
                 data_type=BOOL,
             ),
             Block(
-                [PrintStatement([String("makáč", line=12, column=11)], line=12, column=5)],
+                [
+                    PrintStatement(
+                        [String("makáč", line=12, column=11, data_type=STRING)], line=12, column=5
+                    )
+                ],
                 line=11,
                 column=29,
             ),
             Block(
-                [PrintStatement([String("kuře", line=14, column=11)], line=14, column=5)],
+                [
+                    PrintStatement(
+                        [String("kuře", line=14, column=11, data_type=STRING)], line=14, column=5
+                    )
+                ],
                 line=13,
                 column=9,
             ),
@@ -422,7 +431,13 @@ BRANCHING_AST = Program(
                 data_type=BOOL,
             ),
             Block(
-                [PrintStatement([String("začátečník", line=18, column=11)], line=18, column=5)],
+                [
+                    PrintStatement(
+                        [String("začátečník", line=18, column=11, data_type=STRING)],
+                        line=18,
+                        column=5,
+                    )
+                ],
                 line=17,
                 column=23,
             ),
@@ -436,12 +451,24 @@ BRANCHING_AST = Program(
                     data_type=BOOL,
                 ),
                 Block(
-                    [PrintStatement([String("pokročilý", line=20, column=11)], line=20, column=5)],
+                    [
+                        PrintStatement(
+                            [String("pokročilý", line=20, column=11, data_type=STRING)],
+                            line=20,
+                            column=5,
+                        )
+                    ],
                     line=19,
                     column=39,
                 ),
                 Block(
-                    [PrintStatement([String("profík", line=22, column=11)], line=22, column=5)],
+                    [
+                        PrintStatement(
+                            [String("profík", line=22, column=11, data_type=STRING)],
+                            line=22,
+                            column=5,
+                        )
+                    ],
                     line=21,
                     column=9,
                 ),
@@ -539,18 +566,36 @@ BRANCHING_AST = Program(
             [
                 SwitchCase(
                     Number(0, line=33, column=9, data_type=INT),
-                    [PrintStatement([String("nic", line=33, column=21)], line=33, column=15)],
+                    [
+                        PrintStatement(
+                            [String("nic", line=33, column=21, data_type=STRING)],
+                            line=33,
+                            column=15,
+                        )
+                    ],
                     line=33,
                     column=5,
                 ),
                 SwitchCase(
                     Number(1, line=34, column=9, data_type=INT),
-                    [PrintStatement([String("stovka", line=34, column=22)], line=34, column=16)],
+                    [
+                        PrintStatement(
+                            [String("stovka", line=34, column=22, data_type=STRING)],
+                            line=34,
+                            column=16,
+                        )
+                    ],
                     line=34,
                     column=5,
                 ),
             ],
-            [PrintStatement([String("víc než stovka", line=35, column=21)], line=35, column=15)],
+            [
+                PrintStatement(
+                    [String("víc než stovka", line=35, column=21, data_type=STRING)],
+                    line=35,
+                    column=15,
+                )
+            ],
             line=32,
             column=1,
         ),
@@ -559,8 +604,123 @@ BRANCHING_AST = Program(
     column=1,
 )
 
+STRINGS_AST = Program(
+    [
+        # KECY hlaska = "Ahoj, makáči!" TECKA
+        VariableDeclaration(
+            STRING,
+            [
+                VariableInit(
+                    "hlaska",
+                    String("Ahoj, makáči!", line=3, column=15, data_type=STRING),
+                    line=3,
+                    column=6,
+                )
+            ],
+            line=3,
+            column=1,
+        ),
+        PrintStatement([Variable("hlaska", line=4, column=7, data_type=STRING)], line=4, column=1),
+        # hlaska = "Hotovo" TECKA
+        Assignment(
+            [Variable("hlaska", line=5, column=1, data_type=STRING)],
+            String("Hotovo", line=5, column=10, data_type=STRING),
+            line=5,
+            column=1,
+        ),
+        PrintStatement([Variable("hlaska", line=6, column=7, data_type=STRING)], line=6, column=1),
+        # KECY zaloha TECKA
+        VariableDeclaration(
+            STRING, [VariableInit("zaloha", None, line=7, column=6)], line=7, column=1
+        ),
+        # zaloha = hlaska TECKA
+        Assignment(
+            [Variable("zaloha", line=8, column=1, data_type=STRING)],
+            Variable("hlaska", line=8, column=10, data_type=STRING),
+            line=8,
+            column=1,
+        ),
+        # hlaska = "delší text než předtím" TECKA
+        Assignment(
+            [Variable("hlaska", line=9, column=1, data_type=STRING)],
+            String("delší text než předtím", line=9, column=10, data_type=STRING),
+            line=9,
+            column=1,
+        ),
+        # ZARVI(hlaska, "/", zaloha) TECKA
+        PrintStatement(
+            [
+                Variable("hlaska", line=10, column=7, data_type=STRING),
+                String("/", line=10, column=15, data_type=STRING),
+                Variable("zaloha", line=10, column=20, data_type=STRING),
+            ],
+            line=10,
+            column=1,
+        ),
+        # CVIK KECY vyber(TAKJAK silnej, KECY jinak) { VPAL PAKLIZE ... TECKA }
+        FunctionDeclaration(
+            STRING,
+            "vyber",
+            [
+                Parameter(BOOL, "silnej", line=11, column=17),
+                Parameter(STRING, "jinak", line=11, column=32),
+            ],
+            Block(
+                [
+                    ReturnStatement(
+                        Ternary(
+                            Variable("silnej", line=12, column=19, data_type=BOOL),
+                            String("makáč", line=12, column=27, data_type=STRING),
+                            Variable("jinak", line=12, column=41, data_type=STRING),
+                            line=12,
+                            column=10,
+                            data_type=STRING,
+                        ),
+                        line=12,
+                        column=5,
+                    )
+                ],
+                line=11,
+                column=44,
+            ),
+            line=11,
+            column=1,
+        ),
+        # ZARVI(vyber(JO, "kuře"), vyber(NESMYSL, zaloha)) TECKA
+        PrintStatement(
+            [
+                Call(
+                    "vyber",
+                    [
+                        Boolean(True, line=14, column=13, data_type=BOOL),
+                        String("kuře", line=14, column=17, data_type=STRING),
+                    ],
+                    line=14,
+                    column=7,
+                    data_type=STRING,
+                ),
+                Call(
+                    "vyber",
+                    [
+                        Boolean(False, line=14, column=32, data_type=BOOL),
+                        Variable("zaloha", line=14, column=41, data_type=STRING),
+                    ],
+                    line=14,
+                    column=26,
+                    data_type=STRING,
+                ),
+            ],
+            line=14,
+            column=1,
+        ),
+    ],
+    line=1,
+    column=1,
+)
+
 AST_EXAMPLES: dict[str, Program] = {
     "cykly": LOOPS_AST,
     "faktorial": FACTORIAL_AST,
+    "kecy": STRINGS_AST,
     "vetveni": BRANCHING_AST,
 }

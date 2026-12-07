@@ -80,6 +80,69 @@ def test_function_is_skipped_and_reaches_global_one_level_up() -> None:
     assert text[10:14] == ["INT 0 1", "LIT 0 2", "CAL 0 4", "INT 0 -1"]
 
 
+def test_string_is_stored_in_main_record_and_variable_holds_its_address() -> None:
+    instructions = compile_source('KECY a = "ok" TECKA\nZARVI(a) TECKA')
+    assert [str(instruction) for instruction in instructions] == [
+        "INT 0 7",  # 3 cells + text "ok" (length + 2 characters) + a
+        "LIT 0 2",  # length
+        "STO 0 3",
+        "LIT 0 111",  # o
+        "STO 0 4",
+        "LIT 0 107",  # k
+        "STO 0 5",
+        "LIT 0 3",  # address of the text
+        "STO 0 6",  # a
+        "LOD 0 6",
+        "WRI 0 2",  # print the text at the address
+        "LIT 0 10",
+        "WRI 0 1",
+        "RET 0 0",
+    ]
+
+
+def test_string_assignment_copies_value(capsys: pytest.CaptureFixture[str]) -> None:
+    source = r"""
+KECY a = "kratky" TECKA
+KECY b, prazdna TECKA
+ZARVI("[", prazdna, "]") TECKA
+b = a TECKA
+a = "mnohem delší text s \"uvozovkami\" a \\" TECKA
+ZARVI(a) TECKA
+ZARVI(b) TECKA
+b = "x" TECKA
+ZARVI(a, b) TECKA
+a = b = "stejny" TECKA
+b = "jiny" TECKA
+{a, b} = {b, a} TECKA
+ZARVI(a, b) TECKA
+"""
+    assert run_source(source, capsys) == (
+        "[  ]\n"
+        'mnohem delší text s "uvozovkami" a \\\n'
+        "kratky\n"
+        'mnohem delší text s "uvozovkami" a \\ x\n'
+        "jiny stejny\n"
+    )
+
+
+def test_strings_as_parameters_and_results(capsys: pytest.CaptureFixture[str]) -> None:
+    source = """
+CVIK KECY vyber(TAKJAK silnej, KECY jinak) {
+    KECY lokalni = "z funkce" TECKA
+    VPAL PAKLIZE (silnej) lokalni JINAC jinak TECKA
+}
+CVIK rvi(KECY t) {
+    ZARVI("řvu:", t) TECKA
+}
+KECY v = vyber(JO, "x") TECKA
+rvi(v) TECKA
+rvi(vyber(NESMYSL, "kuře")) TECKA
+v = "z funkce" TECKA
+ZARVI(v, vyber(NESMYSL, v)) TECKA
+"""
+    assert run_source(source, capsys) == "řvu: z funkce\nřvu: kuře\nz funkce z funkce\n"
+
+
 def test_variables_without_value_start_at_zero(capsys: pytest.CaptureFixture[str]) -> None:
     source = """
 KILA x TECKA

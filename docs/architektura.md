@@ -67,10 +67,12 @@ src/grznar/
 - **`instructions.py`** – definice PL/0 instrukcí (`Op`, `OprCode`, `WriteMode`, `Instruction`) a jejich
   textová podoba pro `--vypis-instrukce`. `Instruction.line` nese řádek ve zdroji pro běhové chyby.
   Vstup a výstup jsou po celých číslech: `REA 0 0` načte číslo, `WRI 0 0` vypíše číslo,
-  `WRI 0 1` vypíše znak (kódový bod). Je to odchylka od rozšířené PL/0, která pracuje po znacích.
+  `WRI 0 1` vypíše znak (kódový bod), `WRI 0 2` vypíše řetězec `KECY` uložený na adrese z vrcholu
+  zásobníku. Je to odchylka od rozšířené PL/0, která pracuje po znacích.
 - **`generator.py`** – AST → seznam instrukcí: přidělování adres a úrovní (vlastní, tabulku symbolů
   nepoužívá), generování skoků a jejich zpětné doplňování. U `ZARVI` podle `data_type` rozhodne,
-  jestli vypsat číslo, nebo `JO`/`NESMYSL`. Předpokládá, že AST prošel sémantikou, sám nic
+  jestli vypsat číslo, `JO`/`NESMYSL`, nebo text. Ukládá texty `KECY` do záznamu hlavního bloku
+  (viz Paměť a volání). Předpokládá, že AST prošel sémantikou, sám nic
   nekontroluje.
 
 ### Ostatní
@@ -101,12 +103,13 @@ Generátor potřebuje znát typ výrazu (např. `ZARVI(silnej)` vypíše `JO`/`N
 Typy proto nese přímo AST:
 
 - Uzly výrazů (`Ternary`, `BinaryOperation`, `UnaryOperation`, `Call`, `Variable`, `Number`,
-  `Boolean`) dědí z `Expression` s polem `data_type: DataType | None = None`.
+  `Boolean`, `String`) dědí z `Expression` s polem `data_type: DataType | None = None`.
 - Parser nechá `None`, `semantics.py` vyplní typ u každého výrazu (včetně cílů přiřazení
   a proměnné cyklu `SERIE`, což jsou taky `Variable`).
 - Generátor tabulku symbolů nepotřebuje: typy čte z AST a adresy a úrovně proměnných si
   přiděluje sám. `analyze()` proto dál vrací `None`.
-- `String` typ nemá, smí být jen v `ZARVI` a generátor ho pozná podle třídy uzlu.
+- `String` je literál typu `KECY`. Přímo v `ZARVI` ho generátor dál vypíše znak po znaku
+  (`LIT` + `WRI 0 1`), jinde z něj udělá hodnotu `KECY` (adresu, viz Paměť a volání).
 
 ### Paměť a volání
 
@@ -126,6 +129,13 @@ Dohoda mezi `generator.py` a `interpreter.py`, kterou samotné `instructions.py`
      `VPAL x` uloží hodnotu přes `STO 0 -(n+1)` a provede `RET`,
   4. po návratu volající odstraní argumenty (`INT 0 -n`) a výsledek zůstane na vrcholu.
 - `KILA` je 32bitové celé číslo se znaménkem, přetečení hlásí interpret (`INTEGER_OVERFLOW`).
+- `KECY`: každý různý text má v záznamu hlavního bloku své buňky, délku a za ní po jedné buňce
+  kódy znaků. Hodnota `KECY` (v proměnné, parametru i výsledku funkce) je adresa buňky s délkou.
+  Záznam hlavního bloku začíná na indexu 0, takže je to rovnou index v zásobníku, který čte
+  `WRI 0 2`. Text se nikdy nemění na místě, přiřazení jen uloží jinou adresu, takže dvě proměnné
+  můžou sdílet jeden text a změna jedné z nich druhou neovlivní. Text se zapíše do svých buněk
+  při každém vyhodnocení literálu (vždy stejný obsah), protože funkce s literálem může běžet
+  dřív, než hlavní blok dojde k jinému použití stejného textu.
 
 ## Kam co patří (kuchařka)
 

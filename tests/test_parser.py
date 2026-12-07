@@ -228,8 +228,8 @@ def test_syntax_error_position(source: str, code: str, line: int, column: int) -
         ("KILA a = jedna * TECKA", "výraz", "TECKA", 18),
         ("PR KILA X = a TECKA", "číslo, JO nebo NESMYSL", "a", 13),
         ("KILA a = PAKLIZE (b) c TECKA", "JINAC", "TECKA", 24),
-        ("CVIK f(a) { }", "KILA nebo TAKJAK", "a", 8),
-        ("PR X = jedna TECKA", "KILA nebo TAKJAK", "X", 4),
+        ("CVIK f(a) { }", "KILA, TAKJAK nebo KECY", "a", 8),
+        ("PR X = jedna TECKA", "KILA, TAKJAK nebo KECY", "X", 4),
     ],
 )
 def test_unexpected_token(body: str, expected: str, found: str, column: int) -> None:
@@ -310,6 +310,32 @@ def test_print_with_string_and_expression() -> None:
         PrintStatement(
             [String("x =", line=2, column=7), Variable("a", line=2, column=14)], line=2, column=1
         )
+    ]
+
+
+def test_string_declaration_and_literal_as_expression() -> None:
+    assert parse('KECY a = "x", b TECKA\nb = PAKLIZE (JO) a JINAC "y" TECKA').items == [
+        VariableDeclaration(
+            DataType.STRING,
+            [
+                VariableInit("a", String("x", line=2, column=10), line=2, column=6),
+                VariableInit("b", None, line=2, column=15),
+            ],
+            line=2,
+            column=1,
+        ),
+        Assignment(
+            [Variable("b", line=3, column=1)],
+            Ternary(
+                Boolean(True, line=3, column=14),
+                Variable("a", line=3, column=18),
+                String("y", line=3, column=26),
+                line=3,
+                column=5,
+            ),
+            line=3,
+            column=1,
+        ),
     ]
 
 

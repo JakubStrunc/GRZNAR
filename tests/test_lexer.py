@@ -35,6 +35,7 @@ TOKEN_CASES: list[tuple[str, TokenType]] = [
     ("PR", TokenType.CONSTANT),
     ("KILA", TokenType.INT_TYPE),
     ("TAKJAK", TokenType.BOOL_TYPE),
+    ("KECY", TokenType.STRING_TYPE),
     ("CVIK", TokenType.FUNCTION),
     ("JO", TokenType.TRUE),
     ("NESMYSL", TokenType.FALSE),

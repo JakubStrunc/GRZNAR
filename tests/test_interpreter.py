@@ -289,3 +289,20 @@ def test_input_that_is_not_text(monkeypatch: pytest.MonkeyPatch) -> None:
     program = [Instruction(Op.INT, 0, 3, line=1), Instruction(Op.REA, 0, 0, line=4)]
     error = run_error(program)
     assert (error.code, error.line) == ("INVALID_INPUT", 4)
+
+
+def test_print_string_from_its_address(capsys: pytest.CaptureFixture[str]) -> None:
+    # text "hí" at address 3: length in cell 3, the characters in cells 4 and 5
+    program = [
+        Instruction(Op.INT, 0, 6),
+        Instruction(Op.LIT, 0, 2),
+        Instruction(Op.STO, 0, 3),
+        Instruction(Op.LIT, 0, ord("h")),
+        Instruction(Op.STO, 0, 4),
+        Instruction(Op.LIT, 0, ord("í")),
+        Instruction(Op.STO, 0, 5),
+        Instruction(Op.LIT, 0, 3),
+        Instruction(Op.WRI, 0, WriteMode.STRING.value),
+        Instruction(Op.RET, 0, 0),
+    ]
+    assert run_output(program, capsys) == "hí"

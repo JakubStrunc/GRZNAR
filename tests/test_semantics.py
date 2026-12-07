@@ -60,6 +60,8 @@ def test_expression_types_are_filled_in() -> None:
         "PR KILA MAX = -pet TECKA\nKILA k = MAX TECKA\nCOPAK (k) { DYZ MAX: DYZ pet: }",
         'ZARVI("a", jedna, JO) TECKA',
         "KILA a TECKA\nMAKEJ { KILA b = a TECKA } AZ (a > nula) TECKA",
+        'KECY a = "x", b TECKA\nb = a TECKA\nKECY c = PAKLIZE (JO) a JINAC "y" TECKA',
+        'CVIK KECY f(KECY t) { VPAL t TECKA }\nKECY a = f("x") TECKA\nZARVI(a, f(a)) TECKA',
     ],
 )
 def test_valid_program(body: str) -> None:
@@ -89,6 +91,15 @@ def test_valid_program(body: str) -> None:
         ("KILA a = -JO TECKA", "TYPE_MISMATCH", 2, 10),
         ("KILA a = PAKLIZE (JO) jedna JINAC JO TECKA", "TYPE_MISMATCH", 2, 35),
         ("KILA a TECKA\nTAKJAK b TECKA\na = b = jedna TECKA", "TYPE_MISMATCH", 4, 9),
+        ("KECY a = jedna TECKA", "TYPE_MISMATCH", 2, 10),
+        ('KILA a = "x" TECKA', "TYPE_MISMATCH", 2, 10),
+        ('KECY a = "x" + "y" TECKA', "TYPE_MISMATCH", 2, 14),
+        ('KECY a TECKA\nTAKJAK t = a == a TECKA', "TYPE_MISMATCH", 3, 14),
+        ('KECY a TECKA\nSEZER(a) TECKA', "TYPE_MISMATCH", 3, 7),
+        ('KECY a TECKA\nCOPAK (a) { }', "TYPE_MISMATCH", 3, 8),
+        ('CVIK p(KECY t) { }\np(jedna) TECKA', "TYPE_MISMATCH", 3, 3),
+        ('CVIK KILA f() { VPAL "x" TECKA }', "TYPE_MISMATCH", 2, 22),
+        ('PAKLIZE ("x") { }', "CONDITION_NOT_BOOLEAN", 2, 10),
         ("PAKLIZE (jedna) { }", "CONDITION_NOT_BOOLEAN", 2, 10),
         ("MAKEJ { } DOKAVAD (jedna) TECKA", "CONDITION_NOT_BOOLEAN", 2, 20),
         # functions

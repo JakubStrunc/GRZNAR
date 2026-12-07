@@ -50,6 +50,7 @@ from grznar.errors import GrznarError
 
 INT = DataType.INT
 BOOL = DataType.BOOL
+STRING = DataType.STRING
 
 ARITHMETIC_OPERATORS = ("+", "-", "*", "/", "%")
 LOGICAL_OPERATORS = ("A", "NEBO")
@@ -175,8 +176,7 @@ class Analyzer:
                 self._return(node)
             case PrintStatement():
                 for item in node.items:
-                    if not isinstance(item, String):
-                        self._expression(item)
+                    self._expression(item)
             case ReadStatement():
                 self._expect_type(INT, self._target(node.variable), node.variable)
             case _:
@@ -300,6 +300,8 @@ class Analyzer:
                 data_type = INT
             case Boolean():
                 data_type = BOOL
+            case String():
+                data_type = STRING
             case Variable():
                 symbol = self.table.find(node.name, node)
                 if symbol.kind == SymbolKind.FUNCTION:
@@ -314,7 +316,7 @@ class Analyzer:
                         "TYPE_MISMATCH",
                         node.line,
                         node.column,
-                        expected="KILA nebo TAKJAK",
+                        expected="KILA, TAKJAK nebo KECY",
                         found="nic",
                     )
                 data_type = result
@@ -340,6 +342,15 @@ class Analyzer:
         if node.operator in EQUALITY_OPERATORS:
             # == and != compare two values of the same type
             self._expect_type(left, right, node)
+            if left == STRING:
+                # a KECY value is an address, comparing addresses would not compare the texts
+                raise GrznarError(
+                    "TYPE_MISMATCH",
+                    node.line,
+                    node.column,
+                    expected="KILA nebo TAKJAK",
+                    found="KECY",
+                )
             return BOOL
         operand_type = BOOL if node.operator in LOGICAL_OPERATORS else INT
         self._expect_type(operand_type, left, node)

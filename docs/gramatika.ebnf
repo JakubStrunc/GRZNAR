@@ -58,7 +58,7 @@ thousands = "tisic"
    token NUMBER s vypočtenou hodnotou. *)
 number = "nula" | thousands , [ below_thousand ] | below_thousand ;
 
-(* Řetězcový literál; smí být jen jako argument ZARVI, není to datový typ.
+(* Řetězcový literál typu KECY.
    Uvnitř je dovolená diakritika, escape jen \" a \\. *)
 string = '"' , { string_char | '\"' | "\\" } , '"' ;
 
@@ -82,13 +82,14 @@ program = "JDEM NA TO" , { item } , "HOTOVO VOLE" ;
 (* Položka hlavního programu. CVIK smí být jen tady, vnořené funkce nejsou. *)
 item = constant_decl | variable_decl | function_decl | statement ;
 
-(* Datový typ: KILA celé číslo, TAKJAK pravdivostní hodnota. *)
-type = "KILA" | "TAKJAK" ;
+(* Datový typ: KILA celé číslo, TAKJAK pravdivostní hodnota, KECY řetězec. *)
+type = "KILA" | "TAKJAK" | "KECY" ;
 
 (* Konstanta s hodnotou známou už při překladu. *)
 constant_decl = "PR" , type , identifier , "=" , constant_value , "TECKA" ;
 
-(* Hodnota konstanty je jen literál, takže ji parser zná hned. *)
+(* Hodnota konstanty je jen literál, takže ji parser zná hned. Konstanta typu KECY
+   není, řetězec tu parser nepřijme. *)
 constant_value = [ "-" ] , number | "JO" | "NESMYSL" ;
 
 (* Deklarace jedné nebo více proměnných stejného typu, volitelně s inicializací. *)
@@ -172,10 +173,7 @@ continue_statement = "JEDEM" , "TECKA" ;
 return_statement = "VPAL" , [ expression ] , "TECKA" ;
 
 (* Výpis: hodnoty oddělené mezerou a na konci nový řádek. *)
-print_statement = "ZARVI" , "(" , print_item , { "," , print_item } , ")" , "TECKA" ;
-
-(* Položka výpisu; řetězcový literál je povolený jen tady. *)
-print_item = string | expression ;
+print_statement = "ZARVI" , "(" , expression , { "," , expression } , ")" , "TECKA" ;
 
 (* Načtení celého čísla ze vstupu do proměnné typu KILA. *)
 read_statement = "SEZER" , "(" , identifier , ")" , "TECKA" ;
@@ -215,7 +213,7 @@ term = unary , { ( "*" | "/" | "%" ) , unary } ;
 unary = "-" , unary | primary ;
 
 (* Nejjednodušší výraz: literál, volání, proměnná nebo výraz v závorce. *)
-primary = number | "JO" | "NESMYSL" | call | identifier | "(" , expression , ")" ;
+primary = number | "JO" | "NESMYSL" | string | call | identifier | "(" , expression , ")" ;
 
 (* Volání funkce s argumenty předávanými hodnotou. *)
 call = identifier , "(" , [ expression , { "," , expression } ] , ")" ;

@@ -70,7 +70,7 @@ COMPARISON_TYPES = (
     TokenType.GREATER_EQUAL,
 )
 
-TYPE_TOKENS = (TokenType.INT_TYPE, TokenType.BOOL_TYPE)
+TYPE_TOKENS = (TokenType.INT_TYPE, TokenType.BOOL_TYPE, TokenType.STRING_TYPE)
 
 
 def number_value(token: Token) -> int:
@@ -163,7 +163,7 @@ class Parser:
         match self._current().type:
             case TokenType.CONSTANT:
                 return self._constant_decl()
-            case TokenType.INT_TYPE | TokenType.BOOL_TYPE:
+            case TokenType.INT_TYPE | TokenType.BOOL_TYPE | TokenType.STRING_TYPE:
                 return self._variable_decl()
             case TokenType.FUNCTION:
                 return self._function_decl()
@@ -178,8 +178,11 @@ class Parser:
             case TokenType.BOOL_TYPE:
                 self._advance()
                 return DataType.BOOL
+            case TokenType.STRING_TYPE:
+                self._advance()
+                return DataType.STRING
             case _:
-                raise self._unexpected("KILA nebo TAKJAK")
+                raise self._unexpected("KILA, TAKJAK nebo KECY")
 
     def _constant_decl(self) -> ConstantDeclaration:
         start = self._expect(TokenType.CONSTANT)
@@ -492,22 +495,13 @@ class Parser:
     def _print_statement(self) -> PrintStatement:
         start = self._expect(TokenType.PRINT)
         self._expect(TokenType.LEFT_PAREN)
-        items = [self._print_item()]
+        items = [self._expression()]
         while self._current().type == TokenType.COMMA:
             self._advance()
-            items.append(self._print_item())
+            items.append(self._expression())
         self._expect(TokenType.RIGHT_PAREN)
         self._expect(TokenType.STATEMENT_END)
         return PrintStatement(items, line=start.line, column=start.column)
-
-    def _print_item(self) -> Node:
-        """string literal, allowed only here, or an expression"""
-        token = self._current()
-        if token.type != TokenType.STRING:
-            return self._expression()
-        self._advance()
-        assert isinstance(token.value, str), "STRING token without a str value"
-        return String(token.value, line=token.line, column=token.column)
 
     def _read_statement(self) -> ReadStatement:
         start = self._expect(TokenType.READ)
@@ -610,6 +604,10 @@ class Parser:
             case TokenType.FALSE:
                 self._advance()
                 return Boolean(False, line=token.line, column=token.column)
+            case TokenType.STRING:
+                self._advance()
+                assert isinstance(token.value, str), "STRING token without a str value"
+                return String(token.value, line=token.line, column=token.column)
             case TokenType.IDENTIFIER if self._peek().type == TokenType.LEFT_PAREN:
                 return self._call()
             case TokenType.IDENTIFIER:
