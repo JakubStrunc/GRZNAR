@@ -1,20 +1,4 @@
-"""
-Lexical analyzer turning Grznar++ source text into a list of tokens.
-
-Input: source text of a .grz file from cli.py.
-Output: list of Token ending with TokenType.EOF, passed to parser.py.
-Responsible for:
-    - recognizing tokens and tracking line and column
-    - mapping words to TokenType (tables in tokens.py and lexer_words.py),
-      joining multi-word keywords
-    - composing consecutive number words into one NUMBER token with its value
-    - reading string literals (escapes \\" and \\\\)
-    - skipping whitespace, comments and the filler word PROSTE
-    - raising GrznarError on lexical errors (docs/chybove-hlasky.md, section 1)
-Not responsible for:
-    - deciding whether the tokens form a valid program (parser.py)
-    - reserved words used as identifiers
-"""
+"""Lexical analyzer turning Grznar++ source text into a list of tokens."""
 
 from grznar.analysis.lexer_words import (
     CONTINUATION_WORDS,

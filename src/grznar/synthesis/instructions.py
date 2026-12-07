@@ -1,24 +1,4 @@
-"""PL/0 instruction set and the Instruction data class.
-
-Role: interface between the generator and the interpreter (AGENTS.md, rule 1),
-    see docs/architektura.md.
-Produced by: synthesis/generator.py.
-Consumed by: interpreter.py; cli.py prints them for --vypis-instrukce.
-Responsible for:
-    - the Op enum (LIT, OPR, LOD, STO, CAL, INT, JMP, JMC, RET, REA, WRI),
-      the OprCode and WriteMode enums
-    - the Instruction data class (op, level, address, source line) and its text form
-    - OPR numbering of the KIV/FJP PL/0 variant (NEG..DIV checked against the PL/0
-      compiler from the exercises)
-Not responsible for:
-    - generating instructions (generator.py) or executing them (interpreter.py)
-
-REA and WRI work with whole integers, not single characters (team decision, a deviation
-from the character-based extended PL/0): `REA 0 0` reads an integer and pushes it,
-`WRI 0 0` pops and prints a number, `WRI 0 1` pops and prints a character (code point),
-`WRI 0 2` pops the address of a KECY text and prints the text stored there (length cell,
-then one cell per character, see generator.py).
-"""
+"""PL/0 instruction set and the Instruction data class."""
 
 from dataclasses import dataclass
 from enum import Enum
@@ -55,6 +35,9 @@ class OprCode(Enum):
 
 
 class WriteMode(Enum):
+    """Address of WRI. REA and WRI work with whole integers, not single characters
+    (team decision, a deviation from the character-based extended PL/0)."""
+
     NUMBER = 0  # print as a decimal integer
     CHARACTER = 1  # print as one character (Unicode code point)
     STRING = 2  # value is the address of a KECY text, print the text stored there

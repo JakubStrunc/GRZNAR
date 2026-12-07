@@ -1,12 +1,4 @@
-"""Tests of the PL/0 interpreter on hand-written instruction lists.
-
-Calls use the convention of the generator (architektura.md, Paměť a volání): the caller
-reserves one cell for the
-result (functions only), pushes the arguments and calls. Inside the callee the last
-argument is at address -1, the one before it at -2 and the result cell just below the
-arguments. After RET the caller drops the arguments with a negative INT, so the result
-stays on top of the stack.
-"""
+"""Tests of the PL/0 interpreter on hand-written instruction lists."""
 
 import io
 import sys
@@ -124,6 +116,10 @@ def test_write_characters_as_code_points(capsys: pytest.CaptureFixture[str]) -> 
 
 
 def test_recursive_function_with_global_counter(capsys: pytest.CaptureFixture[str]) -> None:
+    # The call follows the convention of the generator (architektura.md, Paměť a volání):
+    # the caller reserves the result cell, pushes the argument and calls; inside, the
+    # argument is at -1 and the result cell at -2; after RET the caller drops the argument
+    # with a negative INT, so the result stays on top of the stack.
     # CVIK KILA faktorial(KILA n) counts its calls in the global variable `calls`.
     # In the recursion the dynamic link points to the previous faktorial, the static link
     # to the main block, so LOD 1 3 must follow the static link to reach `calls`.

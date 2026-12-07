@@ -1,16 +1,4 @@
-"""Hand-written recursive descent parser building the AST from tokens.
-
-Role: analysis phase 2 (parser), see docs/architektura.md.
-Input: list of Token from lexer.py.
-Output: Program (AST root) passed to semantics.py.
-Responsible for:
-    - one method per rule in docs/gramatika.ebnf (`block` -> `_block`)
-    - building nodes from ast_nodes.py with their source positions
-    - raising GrznarError on a syntax error
-Not responsible for:
-    - checking declarations, scopes and types (semantics.py)
-    - parser generators or parsing libraries (forbidden, AGENTS.md, rule 2)
-"""
+"""Hand-written recursive descent parser building the AST from tokens."""
 
 from grznar.analysis.ast_nodes import (
     Assignment,

@@ -1,9 +1,4 @@
-"""Run every examples/*.grz through the CLI and compare stdout with the matching .out.
-
-Each example runs twice, with and without --bez-optimalizace, and both runs must print
-exactly the expected output. An example that reads input (SEZER) gets it from <name>.in,
-the others get an empty input, so a test never waits for the keyboard.
-"""
+"""Run every examples/*.grz through the CLI and compare stdout with the matching .out."""
 
 import os
 import subprocess
@@ -19,6 +14,8 @@ EXAMPLES = sorted((ROOT / "examples").glob("*.grz"))
 @pytest.mark.parametrize("switches", [[], ["--bez-optimalizace"]], ids=["opt", "bez-opt"])
 @pytest.mark.parametrize("source", EXAMPLES, ids=lambda source: source.stem)
 def test_example(source: Path, switches: list[str]) -> None:
+    # input for SEZER comes from <name>.in, the others get an empty input, so a test never
+    # waits for the keyboard
     env = {**os.environ, "PYTHONPATH": str(ROOT / "src"), "PYTHONIOENCODING": "utf-8"}
     input_file = source.with_suffix(".in")
     stdin = input_file.read_text(encoding="utf-8") if input_file.exists() else ""

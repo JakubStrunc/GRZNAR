@@ -1,8 +1,4 @@
-"""
-
-Word and character tables used by the lexer
-
-"""
+"""Word and character tables used by the lexer."""
 
 import string
 

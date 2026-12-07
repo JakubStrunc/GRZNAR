@@ -1,3 +1,5 @@
+"""Tests of the error message sets."""
+
 from grznar.errors import message
 
 

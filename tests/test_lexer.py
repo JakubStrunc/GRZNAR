@@ -1,3 +1,5 @@
+"""Tests of the lexer: every token type, number words, strings and lexical errors."""
+
 from pathlib import Path
 
 import pytest

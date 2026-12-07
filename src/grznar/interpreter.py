@@ -1,27 +1,4 @@
-"""PL/0 stack machine executing the generated instructions.
-
-Role: execution phase (interpreter), see docs/architektura.md.
-Input: list of Instruction from generator.py, passed by cli.py.
-Output: program output on stdout (compared with examples/*.out by the tests).
-Responsible for:
-    - the registers p (program counter), b (activation record base), t (stack top)
-    - executing instructions, procedure calls and following static links
-    - input and output through REA and WRI (WriteMode in the address), including
-      printing a KECY text stored in the stack
-    - the range of KILA (32-bit signed integer, INT_MIN..INT_MAX)
-    - runtime errors as GrznarError with the line from Instruction.line (column 0)
-Not responsible for:
-    - anything else about the source code, instructions carry only the source line
-
-Memory layout: the stack is a list of STACK_SIZE cells indexed from 0 and `t` is the index
-of the first free cell. Every activation record starts at `b` with three cells:
-    b + 0  static link: base of the record of the block where the procedure is declared,
-           used to reach variables of outer levels (LOD/STO with level > 0)
-    b + 1  dynamic link: base of the record of the caller, restored by RET
-    b + 2  return address: index of the instruction after CAL, restored by RET
-Local variables follow from b + 3. The main block has its record at 0 with all three cells 0,
-so its RET jumps to address 0, which ends the program (as in Wirth's PL/0).
-"""
+"""PL/0 stack machine executing the generated instructions."""
 
 import sys
 
@@ -34,6 +11,18 @@ INT_MAX = 2**31 - 1
 
 
 class Interpreter:
+    """Stack machine with registers p (next instruction), b (record base), t (stack top).
+
+    The stack is a list of STACK_SIZE cells indexed from 0 and `t` is the index of the
+    first free cell. Every activation record starts at `b` with three cells:
+        b + 0  static link: base of the record of the block where the procedure is declared,
+               used to reach variables of outer levels (LOD/STO with level > 0)
+        b + 1  dynamic link: base of the record of the caller, restored by RET
+        b + 2  return address: index of the instruction after CAL, restored by RET
+    Local variables follow from b + 3. The main block has its record at 0 with all three
+    cells 0, so its RET jumps to address 0, which ends the program (as in Wirth's PL/0).
+    """
+
     def __init__(self, instructions: list[Instruction]) -> None:
         self.instructions = instructions
         self.stack: list[int] = [0] * STACK_SIZE

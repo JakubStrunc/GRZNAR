@@ -1,3 +1,5 @@
+"""Tests of the parser: AST shape, operator priority and syntax errors."""
+
 from copy import deepcopy
 from dataclasses import fields
 from pathlib import Path
